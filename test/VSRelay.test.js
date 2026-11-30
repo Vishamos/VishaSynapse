@@ -96,8 +96,9 @@ async function expectJson(c, pred, ms) {
     return found.json;
 }
 
-// 로그(type log)를 뺀 응답만 본다
-const notLog = (m) => m.type !== 'log';
+// 서버가 먼저 보내는 알림(로그 §6.13, 연결 상태 §5.10)을 뺀 응답만 본다
+const NOTICE_TYPES = new Set(['log', 'client.list', 'client.status']);
+const notLog = (m) => !NOTICE_TYPES.has(m.type);
 
 function jsonSince(c, start, pred) {
     return c.messages.slice(start).filter((m) => m.json && pred(m.json)).map((m) => m.json);

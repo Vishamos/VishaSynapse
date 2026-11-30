@@ -103,7 +103,8 @@ test('§2.6b·§5.9.1: 루프백 주소 127.0.0.1·::1·::ffff:127.0.0.1은 41�
         register(c, 41);
         // 등록된 41은 자기 등록 로그도 받으므로 log가 아닌 응답만 본다
         const replies = c.socket.sent.filter((m) => m.type !== 'log');
-        assert.deepEqual(replies.map((m) => m.type), ['client.registered'], address);
+        // §5.10.2: 41은 등록 직후 연결 상태 목록도 받는다
+        assert.deepEqual(replies.map((m) => m.type), ['client.registered', 'client.list'], address);
         RemoveClient(c);
     }
 });
