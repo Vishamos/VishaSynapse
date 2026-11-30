@@ -7,7 +7,7 @@
 - `node VishaCore.js` 실제 확인: 종료 코드 4, shutdown·Ctrl+C(0, 1001), 로그 표시, config.json의 ControllerShutdownMinutes, 409·자동 종료, LAN 403, authUrl 브라우저 연동
 - Chzzk 실연동(개발 PC): `npm start` → 인증 URL 동의 → `치지직 상태: connected` → 채팅 1줄로 건수 로그·41 수신 확인. 볼 것: 리디렉션 허용(명세 01 §6 Q1), socket.io-client 2.5.0 호환(Q3), `sessionKey` 위치, CHAT 원본 필드, 재시작 후 토큰 재사용. 실패하면 에러 코드를 알려 준다
 - 실기기 연동(Face iOS → Synapse → Vishamos): 서버·Face 쪽 완료. Vishamos 프로젝트 변경(protocol README §8, 수신 버퍼 ≥ 1,092B)과 클라이언트 3개 이슈화 여부 결정. 다른 PC 접속은 실행 PC 방화벽 TCP 4000 허용
-- qa 시나리오 `docs/qa/relay-chzzk-1.md` 1∼10 실행(1∼6은 임시 폴더, 7∼10은 실제 환경·컨트롤러). 시작 전 `logs/qa-scenario.log` 삭제, 끝나면 그 파일로 qa 재호출
+- qa 시나리오 `docs/qa/relay-chzzk-1.md` 1∼10 실행(1∼6은 임시 폴더, 7∼10은 실제 환경·컨트롤러). Relay-15 뒤에는 서버가 시작할 때 `logs/qa-scenario.log`를 비우므로, 시나리오 하나가 끝날 때마다 파일 이름을 바꿔 두고 모아서 qa 재호출
 - GitHub 웹: Secret scanning Push protection 켜기
 - 검토: `docs/specs/VishaSynapse_spec.md`(F-2를 공식 API 기준으로), 명세 01 6장 확인 필요 항목
 - 공유기: Mac IP DHCP 예약, DB 포트포워딩 닫기
