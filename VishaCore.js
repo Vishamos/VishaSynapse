@@ -3,7 +3,7 @@ const Data = require('./Data');
 const { testConnection, closePool } = require('./VIshaDB/VSDB');
 const { SocketServer, StopAccepting, CloseAllClients } = require('./VishaSynapse/VSServer');
 const { serverEvents } = require('./VishaSynapse/VSServerData');
-const { Log, LogCode } = require('./VishaSynapse/VSLog');
+const { Log, LogCode, WriteExit } = require('./VishaSynapse/VSLog');
 const SecretStore = require('./Secret/SecretStore');
 const ChzzkStatus = require('./Chzzk/ChzzkStatus');
 const { CreateAuth } = require('./Chzzk/ChzzkAuth');
@@ -18,6 +18,9 @@ const ExitCode = Object.freeze({
     PORT_IN_USE: 4,
     SERVER_START_FAILED: 5,
 });
+
+// 모든 종료 경로(종료 코드 0·1·2·3·4·5)에서 종료 코드를 시나리오 로그에 남긴다
+process.on('exit', WriteExit);
 
 const TOKEN_SAVE_WAIT_MS = 5 * 1000; // 명세 02 §2.6d ②
 

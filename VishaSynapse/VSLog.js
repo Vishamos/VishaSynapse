@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const WebSocket = require('ws');
 const { Signature, MessageType } = require('./VSServerCommand');
 const { GetTargets } = require('./VSServerData');
@@ -57,7 +59,37 @@ function SendTo(client, text) {
     });
 }
 
+// qa 시나리오 로그: 이벤트 이름(code)만 한 줄씩 덧붙인다. message·주소·토큰은 쓰지 않는다 (§2.6·§6.13)
+const SCENARIO_LOG_DIR = path.join(__dirname, '..', 'logs');
+const SCENARIO_LOG_PATH = path.join(SCENARIO_LOG_DIR, 'qa-scenario.log');
+let scenarioLogFailed = false;
+
+function Pad(value, length) {
+    return String(value).padStart(length, '0');
+}
+
+// 쓰기 실패는 서버 동작에 영향을 주지 않는다. 콘솔에는 한 번만 알린다
+function AppendScenario(text) {
+    const now = new Date();
+    const time = `${Pad(now.getHours(), 2)}:${Pad(now.getMinutes(), 2)}:${Pad(now.getSeconds(), 2)}.${Pad(now.getMilliseconds(), 3)}`;
+    try {
+        fs.mkdirSync(SCENARIO_LOG_DIR, { recursive: true });
+        fs.appendFileSync(SCENARIO_LOG_PATH, `[${time}] ${text}
+`);
+    } catch (err) {
+        if (scenarioLogFailed) return;
+        scenarioLogFailed = true;
+        console.error(`시나리오 로그 쓰기 실패: ${err.code || err.name}`);
+    }
+}
+
+// 프로세스 종료 코드 기록. 'exit' 핸들러에서 부르므로 동기다
+function WriteExit(exitCode) {
+    AppendScenario(`process_exit code=${exitCode}`);
+}
+
 function Write(level, code, message, consoleText = message) {
+    AppendScenario(String(code).toLowerCase());
     if (level === LogLevel.ERROR) console.error(consoleText);
     else if (level === LogLevel.WARN) console.warn(consoleText);
     else console.log(consoleText);
@@ -87,4 +119,4 @@ const Log = Object.freeze({
     Info: (code, message, consoleText) => Write(LogLevel.INFO, code, message, consoleText),
 });
 
-module.exports = { Log, LogCode };
+module.exports = { Log, LogCode, WriteExit };
