@@ -1,10 +1,10 @@
 # 작업 목록
 
-## 현재 진행 (갱신: 2026-11-30 15:00)
+## 현재 진행 (갱신: 2026-11-30 17:00)
 - 진행 중: qa Relay-1∼15 + Chzzk-1∼4·6·7 — 자동 테스트·구조 검토 통과(742c6d5, Relay-14·15는 미검증), 시나리오 판정 대기 (QA)
 - 마지막 완료: Relay-16 ea7025e, Chzzk-5 6ceddf2
 - 대기: qa 최종 판정 ← 사용자 시나리오 10개 실행(plan_review 사용자 할 일)
-- 다음: qa(Relay-16 + Chzzk-5) → Relay-13·11
+- 다음: qa(Relay-16 + Chzzk-5) → Relay-13·11 / plan_review 정리(결정됨 삭제, 보류는 명세·노션으로)는 공통 규칙 반영 후
 
 ## 영역
 Relay(중계 서버), Chzzk(치지직), DB, OBS, Deploy(배포·상주), Dep(의존성·설정), Doc(문서·공개 준비) / 다음 번호: Relay-17, Chzzk-8, DB-1, OBS-1, Deploy-1, Dep-5, Doc-7
