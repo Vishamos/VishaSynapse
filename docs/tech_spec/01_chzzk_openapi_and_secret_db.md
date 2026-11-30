@@ -110,6 +110,7 @@
 - `CallbackPort`는 `RedirectUri`의 포트와 같아야 한다. 콜백 서버는 `CallbackPort`로 열고, `RedirectUri`에서는 호스트·경로만 쓴다(해석, 2026-11-25. 다르면 콜백을 받지 못한다).
 - 제거: `ChatAPI.IdHash`, `ChatAPI.ChannelId`. Open API는 토큰의 사용자 채널 이벤트를 구독하므로 채널 ID가 필요 없다.
 - `RedirectUri`는 치지직 앱 등록 때 입력한 값과 **정확히 같아야** 한다.
+- `RedirectUri`의 호스트는 루프백(`localhost`·`127.0.0.1`·`[::1]`)만 허용한다. 콜백 서버가 이 호스트로 열리므로, 다른 호스트면 LAN에 열리게 된다. 아니면 치지직 연동만 건너뛰고(`disabled`, 로그 사유 "Chzzk.RedirectUri 루프백 아님") 서버는 계속 동작한다(사용자 결정 2026-11-30, 컨트롤러가 같은 PC 전용인 것과 맞춤).
 - 기존 config.json에 새 항목이 없으면 기본값을 채워 저장하고, 필수 값(`ClientId`)이 비어 있으면 치지직 연동만 건너뛴다.
 
 ## 5. 동작 흐름
@@ -117,7 +118,7 @@
 ### 5.1 시작 순서 (VishaCore)
 1. `.env` 로드 → 실패하면 종료
 2. `config.json` 로드 → 실패하면 종료
-3. DB 연결 확인 (`testConnection`) → 실패하면 치지직 연동만 건너뛰고 계속
+3. DB 연결 확인 (`testConnection`) → 실패하거나 TLS를 쓰지 않으면 치지직 연동만 건너뛰고 계속(로그 사유 "시작 시 DB 연결 실패 또는 TLS 미사용")
 4. 중계 서버 기동 (치지직·DB 상태와 관계없이 동작)
 5. 치지직 연동 시작: 토큰 로드 → 없으면 5.2, 있으면 5.4로
 
@@ -126,12 +127,12 @@
 2. 콜백 서버를 띄우고 콘솔에 인증 URL을 출력한다. URL에는 `clientId`, `redirectUri`, `state`만 들어 있어 출력해도 된다.
    `https://chzzk.naver.com/account-interlock?clientId=...&redirectUri=...&state=...`
 3. 사용자가 브라우저로 열고 동의하면 `redirectUri?code=...&state=...`로 돌아온다.
-4. `state`가 다르면 거부한다 (CSRF 방지).
+4. `state`가 다르면 거부한다 (CSRF 방지). 비교는 `crypto.timingSafeEqual`로 하고, 길이가 다르면 비교 없이 불일치로 본다.
 5. `POST /auth/v1/token` (`grantType: authorization_code`)로 토큰을 받는다.
 6. `chzzk_token`을 저장한 뒤 5.4로 간다.
 7. 브라우저에는 "연동 완료, 창을 닫아도 됩니다"만 보여 준다. 토큰은 표시하지 않는다.
 
-`redirectUri`가 `localhost`이므로 **브라우저를 VishaSynapse가 실행 중인 PC에서 열어야** 한다. 다른 PC에서 열려면 실행 PC의 LAN IP로 등록해야 한다 (6장 확인 필요).
+`redirectUri`가 루프백이므로(§4) **브라우저를 VishaSynapse가 실행 중인 PC에서 열어야** 한다. 다른 PC의 브라우저로는 인증하지 않는다(2026-11-30).
 
 ### 5.3 토큰 갱신
 - Access Token 유효기간 1일, Refresh Token 30일, **Refresh Token은 1회용**.
@@ -181,7 +182,6 @@
 | Q2 | 앱 등록 위치와 승인 절차 | 치지직 개발자 센터 |
 | Q3 | `socket.io-client@2.5.0`이 실제 세션 서버와 호환되는지 (문서는 2.0.3까지 명시) | 첫 접속 테스트. 안 되면 재논의 (2.0.3은 치명 취약점 3건) |
 | Q4 | 세션 URL 유효 시간 | 문서에 없음. 발급 즉시 접속하도록 구현 |
-| Q6 | 실행 PC에서 인증 브라우저를 여는지 | Q1과 함께 결정 |
 
 ## 7. 컨트롤러(41)로 보내는 메시지 (2026-11-25)
 

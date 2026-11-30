@@ -183,6 +183,28 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 - 같은 클라이언트에게 같은 에러를 반복해 보낸 경우(`CLIENT_ERROR_SENT`)는 10초에 한 번만 온다.
 - 비밀 값은 서버가 빼고 보낸다. 치지직 연동이 필요하면 `CHZZK_AUTH_REQUIRED`가 오며, 인증 URL은 로그가 아니라 `chzzk.status`의 `authUrl`(§5a)로 온다.
 
+### 5d. 클라이언트 연결 상태 → 컨트롤러 (확정 2026-11-30)
+
+> 기준: 명세 02 §5.10
+
+서버는 등록된 클라이언트의 연결 상태를 **연결 하나마다** 41에게 알린다. 같은 시그니처가 여러 개 접속할 수 있으므로(본방용과 테스트용), 시그니처별 표시는 컨트롤러가 합친다(예: 하나라도 `connected`면 연결됨).
+
+| type | 언제 | 형식 |
+|---|---|---|
+| `client.list` | 41 등록 직후 한 번(`chzzk.status` 다음) | `{"to":41,"from":0,"type":"client.list","data":{"clients":[{"signature":11,"index":3,"state":"connected"}]}}`. 없으면 `"clients":[]` |
+| `client.status` | 상태가 바뀔 때마다 | `{"to":41,"from":0,"type":"client.status","data":{"signature":22,"index":5,"state":"delay"}}`. `disconnected`면 `reason`이 붙는다 |
+
+| 키 | 내용 |
+|---|---|
+| `signature` | 그 연결의 시그니처 |
+| `index` | 연결 번호(`client.registered`의 `index`). 연결을 구분하는 값이며 다시 쓰지 않는다 |
+| `state` | `connected`(등록됨, 정상) · `delay`(다음 ping까지 pong 없음, §7) · `disconnected`(끊김. `client.status`에만) |
+| `reason` | `disconnected`일 때만: `ping_timeout`(응답이 없어 서버가 끊음) / `closed`(그 밖의 종료) |
+
+- 등록 전 연결, 41 자신, 서버 내부 요소(101 등)는 들어가지 않는다.
+- 41이 없는 동안의 변경은 쌓이지 않는다. 다시 등록하면 `client.list`로 현재 상태를 받는다.
+- 로그(`CLIENT_REGISTERED` 등, §5c)도 그대로 온다. 상태 표시는 이 메시지로 한다.
+
 ---
 
 ## 6. 에러와 연결 종료
