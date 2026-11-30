@@ -4,7 +4,7 @@
 - 상태: **승인** (2026-11-17). 그때까지의 `해석` 항목은 모두 승인되어 `확정(승인)`으로 표시. `보류`·`확인 필요` 항목의 남은 결정은 `docs/work/plan_review.md`
 - 반영한 노션 판: `VishaSTD / VishaSynapse` 2026-11-17 17:00, 하위 `[vs-DB]`·`[vs-Chzzk]`·`[vs-OBS]`·`[vs-Discord]` 2026-11-17 04:35. 이 페이지와 하위 페이지만 근거로 삼고, mermaid 그림에만 있는 내용은 근거로 삼지 않는다.
 - `근거` 열 규칙: 기획 태그만 적는다. `확정(승인)`·`해석`·`확인 필요` 행에는 그렇게 정한 이유를 한 문장 덧붙인다. 노션 문장 인용, 수정 시각, 변경 이력은 적지 않는다(이력은 git).
-- `사용자 답변`: 노션에 아직 없는 사용자 결정. 노션으로 옮기는 일은 plan_review에서 관리하고, 옮기면 태그로 바꾼다.
+- `사용자 답변`: 대화로 정한 사용자 결정(노션 태그 없음). 명세가 기준이다.
 
 ## 구현 현황
 작업이 끝나면 메인 세션이 `명세 | 대상 | 상태 | 항목` 형식으로 기록한다. 상세 이력은 커밋 메시지의 항목 번호로 찾는다.
@@ -17,6 +17,7 @@
 | §2.6a∼2.6h, §6.12(403), §6.13 | `VishaCore.js`, `Data.js`, `VishaSynapse/` VSServer·VSHandler·VSServerCommand·VSServerData·**VSLog(새)**, `VIshaDB/VSDB.js`, `Chzzk/` | 구현 2026-11-27 (로컬 동작 확인, `VishaCore.js` 실행·컨트롤러·LAN 403 미확인, qa 미실행) | Relay-4∼6 |
 | §5.9, §2.6d(3초), §6.12(409), §6.13(code 3개), §7.1.3b | `VishaSynapse/` VSHandler·VSServer·VSServerCommand·VSServerData·VSLog, `VishaCore.js`, `Data.js`, `Chzzk/` ChzzkStatus·ChzzkAuth | 구현 2026-11-27 (로컬 동작 확인, 실제 실행·컨트롤러·LAN 403·치지직 실연동 미확인, qa 미실행) | Relay-7·8, Chzzk-6 |
 | §5.9.5·§5.9.10(정수 분, 저장 순서), §7.1.3c | `Data.js`, `Chzzk/ChzzkAuth.js` | 구현 2026-11-27 (로컬 확인, 실제 실행·치지직 실연동 미확인, qa 미실행) | Relay-9, Chzzk-7 |
+| §2.6f·§6.13(qa 시나리오 로그 `logs/qa-scenario.log`, 이벤트 이름·종료 코드만) | `VishaSynapse/VSLog.js`, `VishaCore.js` | 구현 2026-11-30 0a32bc8 (임시 스크립트·`test/` 87건 통과. `test/` 실행도 이 파일에 씀) | Relay-10 |
 
 항목 구분: `확정` 기획서·사용자 답변에 명확한 것 / `확정(승인)` 보충한 해석을 사용자가 승인한 것 / `해석` 모호한 부분을 보충한 것(승인 필요) / `보류` 해당 작업을 시작할 때 정함 / `확인 필요` 결정이 필요한 것 / `AI 제안` 기획서에 없는 것
 

@@ -1,7 +1,7 @@
 # 01. 치지직 공식 Open API 전환과 비밀 값 DB 저장
 
 - 작성: 2026-11-16
-- 상태: 2026-11-25 보류 해제, 범위를 **채팅 수신 → 컨트롤러(41) 전달**로 좁혀 진행(사용자 결정, 노션 반영 대기: plan_review "노션 정리"). 2026-11-16에 비밀 값 DB 저장(3장)과 Open API 요청 공통부·앱 인증 확인까지 구현됨
+- 상태: 2026-11-25 보류 해제, 범위를 **채팅 수신 → 컨트롤러(41) 전달**로 좁혀 진행(사용자 결정 2026-11-25, plan_review "결정됨"). 2026-11-16에 비밀 값 DB 저장(3장)과 Open API 요청 공통부·앱 인증 확인까지 구현됨
 - 관련 기획: `docs/specs/VishaSynapse_spec.md` F-2(치지직), F-5(DB)
 - 근거 문서: CHZZK Open API (https://chzzk.gitbook.io/chzzk) — Authorization, Session, Chat, Tips
 

@@ -1,16 +1,15 @@
 # 작업 목록
 
-## 현재 진행 (갱신: 2026-11-30 10:00)
+## 현재 진행 (갱신: 2026-11-30 11:00)
 - 진행 중: 없음
-- 마지막 완료: Chzzk-7 8d8ecfe
-- 대기: push 대기(커밋 3개 이상) / Relay-10 ← 사용자 선택(코드 변경)
-- 다음: Relay-10 → qa(명세 02 Relay-1∼9 + 명세 01 Chzzk-1∼4·6·7) → Chzzk-5
+- 마지막 완료: Relay-10 0a32bc8
+- 대기: push 대기(push 전 security, CLAUDE.md 변경 포함)
+- 다음: qa(명세 02 Relay-1∼10 + 명세 01 Chzzk-1∼4·6·7) → Chzzk-5
 
 ## 영역
 Relay(중계 서버), Chzzk(치지직), DB, OBS, Deploy(배포·상주), Dep(의존성·설정), Doc(문서·공개 준비) / 다음 번호: Relay-14, Chzzk-8, DB-1, OBS-1, Deploy-1, Dep-5, Doc-7
 
 ## Relay. 중계 서버
-- [ ] Relay-10 [P1] qa 시나리오 로그 `logs/qa-scenario.log`(이벤트 이름만, 프로세스 종료 코드) — 기획: 없음(AI 발견) / 명세: 02 §2.6·§6.13 / 이슈: VishaSynapse-#12
 - [ ] Relay-11 [P2] 테스트용 `SocketServer(port, options)` 타이머 옵션, 포트 0 허용 — 기획: 없음(AI 발견) / 이슈: VishaSynapse-#6
 - [ ] Relay-12 [P2] 서버 시그니처로 가는 메시지의 `from` 검사 (보류 대기: Q14) — 기획: 없음(AI 발견) / 이슈: VishaSynapse-#7
 - [ ] Relay-13 [P2] 세부 동작 보완 중 남은 것(등록 전 바이너리 로그, 서버 시그니처 등록 404 명시) 명세 반영 — 기획: 없음(AI 발견) / 이슈: VishaSynapse-#5
