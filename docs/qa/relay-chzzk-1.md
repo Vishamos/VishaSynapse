@@ -1,12 +1,20 @@
-# qa 시나리오: 명세 02 Relay-1∼9 · 명세 01 Chzzk-1∼4·6·7
+# qa 시나리오: 명세 02 Relay-1∼10 · 명세 01 Chzzk-1∼4·6·7
 
-- 작성: 2026-11-27 (VishaSynapse-QA), 기준 커밋 0128466
-- 자동 테스트로 확인한 것: `test/` 8개 파일(87개), `node --test test/`. 아래는 `node VishaCore.js` 실제 실행·컨트롤러·치지직 실연동이 필요해 자동으로 못 한 것이다.
-- **상태: 로그 지점 대기.** 판정은 `logs/qa-scenario.log`로 하는데, 이 파일에 쓰는 코드가 아직 없다(VishaSynapse-#12). 반영되기 전에는 각 시나리오의 "지금 확인하는 방법"(콘솔 문장·종료 코드)으로 사용자가 직접 볼 수 있다.
+- 작성: 2026-11-27 (VishaSynapse-QA), 기준 커밋 0128466 / 갱신: 2026-11-30, 기준 커밋 aab5472 (Relay-10 반영)
+- 자동 테스트로 확인한 것: `test/` 11개 파일(104개), `node --test test/`. 아래는 `node VishaCore.js` 실제 실행·컨트롤러·치지직 실연동이 필요해 자동으로 못 한 것이다.
+- **상태: 사용자 실행 대기.** 판정은 `logs/qa-scenario.log`(Relay-10, 0a32bc8)로 한다. 한 줄 형식은 `[HH:mm:ss.fff] <이벤트>`이고, 이벤트는 서버 로그 code의 소문자(예: `SERVER_STARTED` → `server_started`)와 종료 때의 `process_exit code=<n>`이다. message·주소·URL은 쓰지 않는다.
+- "기대 로그 (순서대로)"는 그 줄들이 그 순서로 나오는지 본다. 사이에 다른 줄(`client_connected`, `db_connected` 등)이 끼어도 실패가 아니다.
 
-## 실행 전 준비
-- 실행 전에 서버를 끈 상태에서 `logs/qa-scenario.log`를 지운다.
-- 종료 코드는 PowerShell에서 서버가 끝난 직후 `$LASTEXITCODE`로 본다.
+## 실행 전 준비 (매 시나리오마다)
+1. **서버를 끈 상태에서** 저장소 폴더의 `logs/qa-scenario.log`를 지운다. `node --test test/`도 같은 파일에 테스트 줄을 쌓으므로, 테스트를 돌렸다면 반드시 지운 뒤 시작한다.
+   ```powershell
+   cd <저장소 폴더>
+   Remove-Item .\logs\qa-scenario.log -ErrorAction SilentlyContinue
+   ```
+2. 시나리오를 실행한다.
+3. 끝나면 `logs/qa-scenario.log`를 그대로 두고 qa에게 판정을 요청한다(여러 시나리오를 한 번에 판정받으려면 파일을 `logs/qa-scenario-<번호>.log`로 이름을 바꿔 두고 다음 시나리오 전에 1번부터 다시 한다).
+- 종료 코드는 PowerShell에서 서버가 끝난 직후 `$LASTEXITCODE`로도 본다(로그의 `process_exit code=`와 같아야 한다).
+- 중계 서버가 열리기 전(시작 직후)의 Ctrl+C는 Node 기본 동작으로 즉시 끝나며, 이때는 `process_exit` 줄이 남지 않는다(명세 §2.6e. 시나리오 대상 아님).
 - 시나리오 1∼6은 **실제 설정·비밀 값을 쓰지 않는 임시 폴더**에서 돌린다. 그 창에서만 `LOCALAPPDATA`를 임시 폴더로 바꾸므로 실제 `.env`·`config.json`·DB·치지직에 닿지 않는다(DB는 접속 정보가 없어 바로 실패하고, 치지직은 `ClientId`가 비어 `disabled`).
   ```powershell
   $qa = "$env:TEMP\vs-qa"
@@ -140,12 +148,16 @@
 3. 컨트롤러에 마지막으로 보인 URL로 연동한다.
 
 기대 로그 (순서대로):
-- chzzk_callback_ready
+- server_started
+- chzzk_status (auth_required로 바뀜)
 - chzzk_auth_required
-- chzzk_status
-- chzzk_status
+- chzzk_callback_ready
+- chzzk_status (3번 연동 뒤 disconnected)
+- chzzk_status (connected)
 
-추가 조건: 2번의 21분 동안 chzzk_auth_required는 **한 번만** 있다(재발급 때는 남기지 않음). 3번 뒤 마지막 chzzk_status는 콘솔 "치지직 상태: connected"와 맞는다. 처음 URL(10분 지남)로 연동하면 실패해야 한다.
+추가 조건: 2번의 21분 동안 chzzk_auth_required는 **한 번만** 있다(재발급 때는 남기지 않음). 대신 콘솔에는 10분마다 새 인증 URL이 나오고 컨트롤러의 URL도 바뀐다. 3번 뒤 마지막 chzzk_status는 콘솔 "치지직 상태: connected"와 맞는다.
+
+변형 9b: 3번 전에 **처음 URL**(10분 지남)을 먼저 열어 본다 → 브라우저에 "연동 실패", 로그에 chzzk_callback_rejected가 생기고 연결은 되지 않는다. 이때 chzzk_auth_required는 새로 생기지 않고 콘솔의 URL도 새로 나오지 않는다(이미 자동 재발급된 URL이 유효하므로. 명세 보완 질문 있음, qa 보고 참조). 그다음 마지막 URL로 3번을 한다.
 
 ## 시나리오 10: 다른 기기의 41 등록 거부 (§5.9.2, §6.13.8)
 조작 (LAN의 다른 PC·휴대폰이 필요해 "프로젝트 사이 확인"에 가깝다):
@@ -163,4 +175,4 @@
 ## 결과
 | 시나리오 | 결과 | 실패한 줄 |
 |---|---|---|
-| 1∼10 | 로그 지점 대기 (VishaSynapse-#12) | |
+| 1∼10 | 사용자 실행 대기 (로그 지점은 Relay-10 0a32bc8로 반영, VishaSynapse-#12) | |

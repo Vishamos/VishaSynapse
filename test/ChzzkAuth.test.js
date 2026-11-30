@@ -331,3 +331,41 @@ test('명세 02 §2.6d ②: WaitPending은 진행 중인 토큰 갱신·저장�
     assert.equal(done, true);
     assert.equal(JSON.parse(store.values.get('chzzk_token')).accessToken, 'dummy-at-5', '기다린 뒤에는 저장까지 끝나 있다');
 });
+
+// Chzzk-7 보충 (명세 02 §7.1.3b·§7.1.3c)
+test('§7.1.3c: Stop(종료) 뒤에는 재발급하지 않는다(타이머 정리)', () => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
+    const { auth, urls } = setup();
+    auth.StartAuthFlow();
+    auth.Stop();
+    mock.timers.tick(30 * MINUTE);
+    assert.equal(urls.length, 1);
+});
+
+test('§7.1.3b·§7.1.3c: 연동 실패로 새로 만든 URL도 10분 뒤 자동 재발급되며, 그 재발급은 CHZZK_AUTH_REQUIRED를 남기지 않는다', async () => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
+    const { auth, urls } = setup();
+    auth.StartAuthFlow();
+    mock.timers.tick(5 * MINUTE);
+    assert.equal(await auth.HandleCallback({ code: null, state: stateOf(urls[0]), error: 'access_denied' }), false);
+    assert.equal(urls.length, 2);
+    assert.equal(logsOf('CHZZK_AUTH_REQUIRED').length, 2, '사용자 행동에 대한 재발급은 남긴다');
+    // 첫 URL 기준 10분(=5분 뒤)에는 재발급하지 않고, 새 URL 기준 10분에 재발급
+    mock.timers.tick(5 * MINUTE);
+    assert.equal(urls.length, 2, '이전 타이머는 취소됨');
+    mock.timers.tick(5 * MINUTE);
+    assert.equal(urls.length, 3);
+    assert.equal(logsOf('CHZZK_AUTH_REQUIRED').length, 2);
+});
+
+test('§7.1.3c: 재발급마다 state가 모두 다르고, 41로 가는 로그에는 어떤 state도 들어가지 않는다', () => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
+    const { auth, urls } = setup();
+    auth.StartAuthFlow();
+    for (let i = 0; i < 5; i += 1) mock.timers.tick(10 * MINUTE);
+    assert.equal(urls.length, 6);
+    const states = urls.map(stateOf);
+    assert.equal(new Set(states).size, 6);
+    const text = JSON.stringify(watcher.sent);
+    for (const s of states) assert.ok(!text.includes(s));
+});
