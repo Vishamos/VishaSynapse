@@ -25,6 +25,9 @@ ClearScenario();
 // 모든 종료 경로(종료 코드 0·1·2·3·4·5)에서 종료 코드를 시나리오 로그에 남긴다
 process.on('exit', WriteExit);
 
+// RedirectUri에 허용하는 호스트 (명세 01 §4). URL.hostname은 IPv6를 브래킷 포함으로 돌려준다
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
 const TOKEN_SAVE_WAIT_MS = 5 * 1000; // 명세 02 §2.6d ②
 
 // 정상 종료 때 닫을 치지직 객체 (StartChzzk가 만든 뒤 채운다)
@@ -48,8 +51,12 @@ async function StartChzzk(config, dbOk) {
         SkipChzzk('Chzzk.RedirectUri 형식 오류');
         return;
     }
+    if (!LOOPBACK_HOSTS.has(new URL(chzzk.RedirectUri).hostname)) {
+        SkipChzzk('Chzzk.RedirectUri 루프백 아님');
+        return;
+    }
     if (!dbOk) {
-        SkipChzzk('시작 시 DB 연결 실패');
+        SkipChzzk('시작 시 DB 연결 실패 또는 TLS 미사용');
         return;
     }
     let clientSecret;

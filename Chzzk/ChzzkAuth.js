@@ -242,9 +242,17 @@ function CreateAuth({
         NewState();
     }
 
+    // state 비교는 시간 차이로 값이 새지 않게 timingSafeEqual로 한다. 길이가 다르면 불일치 (§5.2-4)
+    function StateEquals(received, expected) {
+        if (typeof received !== 'string') return false;
+        const a = Buffer.from(received);
+        const b = Buffer.from(expected);
+        return a.length === b.length && crypto.timingSafeEqual(a, b);
+    }
+
     // 콜백: state 검증 → code → 토큰 → 저장 → 세션 시작 (§5.2-3∼6)
     async function HandleCallback({ code, state, error }) {
-        if (!pendingState || typeof state !== 'string' || state !== pendingState.value) {
+        if (!pendingState || !StateEquals(state, pendingState.value)) {
             Log.Warn(LogCode.CHZZK_CALLBACK_REJECTED, '치지직 콜백 거부: CHZZK_STATE_MISMATCH');
             return false;
         }
