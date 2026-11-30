@@ -1,45 +1,17 @@
 # 기획 검토
 
-절차는 `visha-common:design-work` 2절. 노션은 사용자가 쓰고 Claude는 읽기만 한다.
+절차는 `visha-common:design-work` 2절. 명세가 기준이고, 노션은 사용자가 지정할 때만 가져오기·비교로 읽는다.
 
-## 범위와 기준
-- 노션 `VishaSTD / VishaSynapse` 페이지와 하위 `[vs-…]` 페이지만 본다. 그 안에서도 **서버가 알아야 동작하는 것**만 다룬다 (명세 02 §1).
-- 마지막 확인: 2026-11-27 12:05, `VishaSynapse` 12:05, `[vs-Client-CommonConnect]` 11:54, `[vs-DB]` 11:51, `[vs-Chzzk]`·`[vs-OBS]`·`[vs-Discord]` 11:38 (제목 접두어만 변경)
-- 자문 표시: 노션 줄 앞 `//`는 Claude에게 자문 요청이다(명세로 옮기지 않음). `//mermaid`는 근처의 `->` 흐름을 mermaid 코드로 옮겨 달라는 뜻이며, 해석한 곳을 코드 아래 적어 둔다.
-- 그림(mermaid)은 꾸미기 용도라 그림에만 있는 내용은 근거로 삼지 않는다 (2026-11-17).
-- 사용자가 노션에 옮긴 항목은 Claude가 다시 읽고 확인한 뒤 이 문서에서 바로 지운다(해결 표시·취소선을 남기지 않는다).
-
----
-
-## 노션에 적을 것
-코드 작업은 막지 않는다(명세는 합의한 값으로 반영됨).
-
-### 치지직 → 컨트롤러 (2026-11-25 결정, 아래 "결정됨")
-- `[vs-Chzzk]`: `[보류]` 해제, 채팅만(후원은 나중), 끊기면 무한 재시도, 상태 4개(`disabled` 포함), 101로 오는 명령 없음(501)
-- `[vs-Message-Command]`: 이벤트 `chzzk.chat`·`chzzk.status`를 41로, 41 등록 직후 현재 상태 1회
-- `[vs-Loop]`: 치지직 사용 여부 = config `Chzzk.ClientId`, 치지직은 서버 시작을 막지 않음
-
-### 프로토콜 세부 (2026-11-27 결정: 노션은 protocol README 링크로 대신한다)
-- 노션 메시지 표의 문구 정리는 하지 않는다(사용자가 노션을 따로 갱신 중, 세부 기준은 README)
-- 단 `[vs-Message-Type]`에 넣은 `config.get`·`config.set`·`log` 행은 지우거나 "중계(서버는 처리 안 함)"를 붙이는 것을 권한다. 서버가 처리하는 메시지 표 안에 있어 `to: 0`으로 보내는 것으로 읽힌다(README §5b가 기준)
-- `[vs-Message-Error]`의 `//` 자문 답: 그 방향으로 좋다. 서버 쪽 조건은 하나뿐이다 — **모든 클라이언트는 JSON을 받을 수 있어야 한다**(등록 답장·에러가 JSON). 바이너리 송수신 여부는 각 클라이언트 사양에 적는다. 확인했으면 `//` 줄을 이 문장으로 바꾼다
-- 시그니처 표 41 `Contoller` → `Controller`
-
-### 시그니처·연결
-- 시그니처 절에 한 줄씩: "x0 값(10·20·30)은 나중에 기기 묶음이 필요할 때를 위해 비워 둔다", 11 비고 "테스트 클라이언트도 11로 등록해 함께 받는다"(명세 02 §5.3)
-- 연결도 mermaid: `Vishamos · 10 / 11` → `Vishamos · 11`, `Body · 30` → `Body · 31`
-- `[vs-Client-Ping]` "Pong 수신 시간(응답 유효 시간)" 아래 "응답 유효 시간." 줄 삭제(이제 ping 간격으로 판정), 클라이언트 다이어그램 `alt` 문구 "pong이 응답 유효 시간을 넘김" → "다음 ping까지 pong 없음", "재전송 횟수 만큼" → "미응답 허용 횟수만큼"
-
-### `[vs-Client-CommonConnect]` (클라이언트 규칙, 서버 동작과 충돌 없음)
-- "연결실패 → 재접속"에 설정 오류(주소 형식, 서버의 404 등록 거부)도 들어가 무한 재시도된다. 재시도할 실패(응답 없음·끊김)와 멈출 실패를 나누기
-
-### DB
-- `[vs-DB-Status]` "연결 지연율" 아래 "Synapse-DB-Ping을 통해" → `[vs-DB-Ping]`
-- `[vs-DB-Ping]`의 `//` 질문 지우기 (답은 명세 02 §7.2.9b: MariaDB 프로토콜 ping, mysql2 `connection.ping()`)
-
-### 사용자 답변 옮기기
-명세 02에 "사용자 답변"으로 남은 결정. 옮겨지면 명세 근거를 노션 위치로 바꾼다.
-- 인터넷 접속 없음(§3.1), 같은 시그니처 여러 개 접속(§5.1), 등록 인증 없음·집 기기만(§5.5d), 채팅 송신 제외(§7.1.4), 치지직 방송 관리는 나중(§7.1.5, 옛 번호 31이므로 "치지직 방송 관리"로 적기)
+## 사용자 할 일
+- push(GitHub Desktop) → VishasController-#2에 정수 분·인증 URL 자동 재발급 댓글
+- `node VishaCore.js` 실제 확인: 종료 코드 4, shutdown·Ctrl+C(0, 1001), 로그 표시, config.json의 ControllerShutdownMinutes, 409·자동 종료, LAN 403, authUrl 브라우저 연동
+- Chzzk 실연동(개발 PC): `npm start` → 인증 URL 동의 → `치지직 상태: connected` → 채팅 1줄로 건수 로그·41 수신 확인. 볼 것: 리디렉션 허용(명세 01 §6 Q1), socket.io-client 2.5.0 호환(Q3), `sessionKey` 위치, CHAT 원본 필드, 재시작 후 토큰 재사용. 실패하면 에러 코드를 알려 준다
+- 실기기 연동(Face iOS → Synapse → Vishamos): 서버·Face 쪽 완료. Vishamos 프로젝트 변경(protocol README §8, 수신 버퍼 ≥ 1,092B)과 클라이언트 3개 이슈화 여부 결정. 다른 PC 접속은 실행 PC 방화벽 TCP 4000 허용
+- qa 시나리오 `docs/qa/relay-chzzk-1.md` 실행(Relay-10 뒤)
+- GitHub 웹: Secret scanning Push protection 켜기
+- 검토: `docs/specs/VishaSynapse_spec.md`(F-2를 공식 API 기준으로), 명세 01 6장 확인 필요 항목
+- 공유기: Mac IP DHCP 예약, DB 포트포워딩 닫기
+- 실행 PC가 정해지면: `synapse_app`@실행 PC 계정, `.env`(`ENV_SECRET_KEY` 같은 값)·`db-ca.pem` 복사, 실행 PC 브라우저로 치지직 재동의
 
 ---
 
