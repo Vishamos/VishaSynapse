@@ -21,6 +21,7 @@
 | §5.5, §7 | `Chzzk/ChzzkStatus.js`, `VishaSynapse/` VSServerCommand·VSServerData·VSHandler | 구현 2026-11-25 (4998 포트 로컬 동작 확인) | Chzzk-4 |
 | §4 `SocketPort` | `VishaSynapse/VSServer.js`, `VishaCore.js`, `Data.js`(기본값 4000) | 완료 2026-11-17 | C6 |
 | §4, §5.1 | `Data.js` config(나머지 항목), `VishaCore.js` 시작 순서 | 구현 2026-11-25 (VishaCore 미실행) | Chzzk-3 |
+| §4(RedirectUri 루프백), §5.1(사유 문구), §5.2-4(timingSafeEqual) | `VishaCore.js`, `Chzzk/ChzzkAuth.js` | 구현 2026-11-30 6ceddf2 (`test/` 104건 통과, 새 경로 테스트 없음, `VishaCore.js` 미실행, qa 미실행) | Chzzk-5 |
 | §10 | CLAUDE.md·ARCHITECTURE.md 갱신 | 완료 2026-11-22 (`.env.example`은 만들지 않음, 사용자 결정) | Doc-1 |
 
 ## 1. 결정 사항 (2026-11-16)

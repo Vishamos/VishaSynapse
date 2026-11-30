@@ -19,6 +19,7 @@
 | §5.9.5·§5.9.10(정수 분, 저장 순서), §7.1.3c | `Data.js`, `Chzzk/ChzzkAuth.js` | 구현 2026-11-27 (로컬 확인, 실제 실행·치지직 실연동 미확인, qa 미실행) | Relay-9, Chzzk-7 |
 | §2.6f·§6.13(qa 시나리오 로그 `logs/qa-scenario.log`, 이벤트 이름·종료 코드만) | `VishaSynapse/VSLog.js`, `VishaCore.js` | 구현 2026-11-30 0a32bc8 (임시 스크립트·`test/` 87건 통과. `test/` 실행도 이 파일에 씀) | Relay-10 |
 | §2.6i, §6.13.10 | `VishaCore.js`, `VishaSynapse/VSLog.js` | 구현 2026-11-30 758b77b (`.temp` 확인·`test/` 104건 통과. 풀 닫기 실패 경로는 코드 검토만, `VishaCore.js` 미실행) | Relay-14·15 |
+| §5.10 | `VishaSynapse/` VSHandler·VSServer·VSServerCommand·VSServerData | 구현 2026-11-30 ea7025e (47125 로컬 확인: client.list·connected·disconnected closed. `delay`·`ping_timeout`은 코드 검토만. `test/` 104건 통과, 새 메시지 전용 테스트 없음, qa 미실행) | Relay-16 |
 
 항목 구분: `확정` 기획서·사용자 답변에 명확한 것 / `확정(승인)` 보충한 해석을 사용자가 승인한 것 / `해석` 모호한 부분을 보충한 것(승인 필요) / `보류` 해당 작업을 시작할 때 정함 / `확인 필요` 결정이 필요한 것 / `AI 제안` 기획서에 없는 것
 
