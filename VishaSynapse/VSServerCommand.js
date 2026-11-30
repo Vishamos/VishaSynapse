@@ -32,6 +32,21 @@ const MessageType = Object.freeze({
     // 치지직 → 컨트롤러(41) (명세 01 §7)
     CHZZK_CHAT: 'chzzk.chat',
     CHZZK_STATUS: 'chzzk.status',
+    // 서버 → 컨트롤러(41) 클라이언트 연결 상태: 목록(41 등록 직후 한 번), 변경 (§5.10)
+    CLIENT_LIST: 'client.list',
+    CLIENT_STATUS: 'client.status',
+});
+
+// client.list·client.status의 state 값과 disconnected의 reason (§5.10.2, §5.10.3)
+const ClientState = Object.freeze({
+    CONNECTED: 'connected',
+    DELAY: 'delay',
+    DISCONNECTED: 'disconnected',
+});
+
+const DisconnectReason = Object.freeze({
+    PING_TIMEOUT: 'ping_timeout',
+    CLOSED: 'closed',
 });
 
 // 에러 메시지 (§6.12). 연결은 유지한다.
@@ -70,4 +85,6 @@ module.exports = {
     ErrorCode,
     CloseCode,
     ClientStatus,
+    ClientState,
+    DisconnectReason,
 };

@@ -1,5 +1,5 @@
 const EventEmitter = require('events');
-const { CLIENT_SIGNATURES } = require('./VSServerCommand');
+const { Signature, CLIENT_SIGNATURES } = require('./VSServerCommand');
 
 // 시그니처별 등록 클라이언트 목록 (명세 02 §4.3a)
 const clientsBySignature = new Map();
@@ -23,6 +23,16 @@ function NextConnectionIndex() {
     return lastConnectionIndex;
 }
 
+// 등록된 연결 중 41을 뺀 목록, 연결 번호 오름차순 (§5.10.2, §5.10.4)
+function GetClientList() {
+    const list = [];
+    for (const [signature, clients] of clientsBySignature) {
+        if (signature === Signature.CONTROLLER) continue;
+        for (const client of clients) list.push(client);
+    }
+    return list.sort((a, b) => a.index - b.index);
+}
+
 function AddRegistered(client) {
     const list = clientsBySignature.get(client.signature);
     if (list) list.add(client);
@@ -40,4 +50,4 @@ function GetTargets(to) {
     return clientsBySignature.get(to) || [];
 }
 
-module.exports = { connections, serverEvents, NextConnectionIndex, AddRegistered, RemoveClient, GetTargets };
+module.exports = { connections, serverEvents, NextConnectionIndex, AddRegistered, RemoveClient, GetTargets, GetClientList };

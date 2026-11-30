@@ -1,7 +1,7 @@
 const WebSocket = require('ws');
-const { Signature, CloseCode, ClientStatus } = require('./VSServerCommand');
+const { Signature, CloseCode, ClientStatus, ClientState, DisconnectReason } = require('./VSServerCommand');
 const { connections, RemoveClient } = require('./VSServerData');
-const { HandleMessage, ClientLabel, OnControllerLost, CancelControllerTimer } = require('./VSHandler');
+const { HandleMessage, ClientLabel, NotifyClientStatus, OnControllerLost, CancelControllerTimer } = require('./VSHandler');
 const { Log, LogCode } = require('./VSLog');
 
 const REGISTER_TIMEOUT_MS = 30 * 1000; // 명세 02 §5.8
@@ -29,6 +29,7 @@ function CreateClient(socket, remoteAddress) {
         awaitingPong: false,
         missedPings: 0,
         pingSentAt: 0,
+        pingTimedOut: false,    // ping 미응답으로 서버가 끊음 (client.status의 disconnected reason, §5.10.3)
         lastPongAt: null,
         latencyMs: null,
         errorLogs: new Map(),   // 에러 code → { at, skipped }. CLIENT_ERROR_SENT 묶기 (§6.13.8)
@@ -55,6 +56,7 @@ function OnPong(client) {
     if (client.status === ClientStatus.DELAY) {
         client.status = ClientStatus.CONNECTED;
         Log.Info(LogCode.CLIENT_DELAY_RESOLVED, `${ClientLabel(client)}: 연결 지연 해소`);
+        NotifyClientStatus(client, ClientState.CONNECTED);
     }
 }
 
@@ -70,6 +72,7 @@ function CheckConnections() {
             client.missedPings += 1;
             if (client.missedPings >= PING_MISS_LIMIT) {
                 client.status = ClientStatus.DISCONNECT;
+                client.pingTimedOut = true;
                 Log.Warn(LogCode.CLIENT_PING_TIMEOUT, `${ClientLabel(client)}: ping 미응답으로 종료 (${CloseCode.PING_TIMEOUT.code} ${CloseCode.PING_TIMEOUT.reason})`);
                 socket.terminate();
                 continue;
@@ -77,6 +80,7 @@ function CheckConnections() {
             if (client.status !== ClientStatus.DELAY) {
                 client.status = ClientStatus.DELAY;
                 Log.Warn(LogCode.CLIENT_DELAY, `${ClientLabel(client)}: 연결 지연`);
+                NotifyClientStatus(client, ClientState.DELAY);
             }
         }
         client.awaitingPong = true;
@@ -127,6 +131,10 @@ const SocketServer = (port) => new Promise((resolve, reject) => {
             client.registerTimer = null;
             RemoveClient(client);
             client.socket = null;
+            // 서버 종료 중에는 보내지 않는다 (§5.10.5)
+            if (!stopping) {
+                NotifyClientStatus(client, ClientState.DISCONNECTED, client.pingTimedOut ? DisconnectReason.PING_TIMEOUT : DisconnectReason.CLOSED);
+            }
             Log.Info(LogCode.CLIENT_DISCONNECTED, `${ClientLabel(client)} 연결 종료 (${code}). 남은 연결: ${connections.size}`);
             // 등록된 41만 signature가 41이다 (403·409로 거부된 연결은 null). 41은 하나뿐이다 (§5.9.1, §5.9.4)
             if (!stopping && client.signature === Signature.CONTROLLER) OnControllerLost();

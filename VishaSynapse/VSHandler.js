@@ -7,8 +7,10 @@ const {
     ErrorCode,
     CloseCode,
     ClientStatus,
+    ClientState,
+    DisconnectReason,
 } = require('./VSServerCommand');
-const { serverEvents, NextConnectionIndex, AddRegistered, GetTargets } = require('./VSServerData');
+const { serverEvents, NextConnectionIndex, AddRegistered, GetTargets, GetClientList } = require('./VSServerData');
 const { Log, LogCode } = require('./VSLog');
 const Data = require('../Data');
 
@@ -70,6 +72,24 @@ function SendJson(client, type, data, from = Signature.SERVER) {
 // 직접 관리 요소의 이벤트를 목적지로 등록된 클라이언트 모두에게 보낸다. 없으면 버린다 (명세 01 §7)
 function SendEvent(to, from, type, data) {
     for (const target of GetTargets(to)) SendJson(target, type, data, from);
+}
+
+// 클라이언트 연결 상태를 41에게 알린다. 41 자신은 넣지 않고, 41이 없으면 버린다 (§5.10.3∼5.10.5)
+function NotifyClientStatus(client, state, reason) {
+    if (client.signature === null || client.signature === Signature.CONTROLLER) return;
+    const data = { signature: client.signature, index: client.index, state };
+    if (reason) data.reason = reason;
+    SendEvent(Signature.CONTROLLER, Signature.SERVER, MessageType.CLIENT_STATUS, data);
+}
+
+function StateOf(client) {
+    return client.status === ClientStatus.DELAY ? ClientState.DELAY : ClientState.CONNECTED;
+}
+
+// 41이 등록하면 현재 연결 상태 목록을 한 번 보낸다 (§5.10.2)
+function SendClientList(controller) {
+    const clients = GetClientList().map((c) => ({ signature: c.signature, index: c.index, state: StateOf(c) }));
+    SendJson(controller, MessageType.CLIENT_LIST, { clients });
 }
 
 // 10초 안에 다시 나온 같은 코드는 세기만 하고, 다음 로그 message에 그 건수를 붙인다 (§6.13.8)
@@ -141,6 +161,12 @@ function Register(client, message) {
     SendJson(client, MessageType.CLIENT_REGISTERED, { index: client.index });
     Log.Info(LogCode.CLIENT_REGISTERED, `${ClientLabel(client)} 등록됨`);
     serverEvents.emit('registered', client);
+    // chzzk.status(registered 리스너) 다음에 보낸다 (§5.10.2)
+    if (client.signature === Signature.CONTROLLER) {
+        SendClientList(client);
+    } else {
+        NotifyClientStatus(client, ClientState.CONNECTED);
+    }
 }
 
 // 41 전용 명령은 같은 PC에서 접속해 41로 등록한 연결만 받는다. 아니면 403, 연결은 유지 (§2.6b, §2.6c, §5.9.8)
@@ -270,4 +296,4 @@ function HandleMessage(client, data, isBinary) {
     }
 }
 
-module.exports = { HandleMessage, ClientLabel, SendJson, SendEvent, OnControllerLost, CancelControllerTimer };
+module.exports = { HandleMessage, ClientLabel, SendJson, SendEvent, NotifyClientStatus, OnControllerLost, CancelControllerTimer };
