@@ -27,5 +27,6 @@ Relay(중계 서버), Chzzk(치지직), DB, OBS, Deploy(배포·상주), Dep(의
 
 ## 올린 이슈
 - VishasController-#2 컨트롤러(41) 새 기능 반영 요청
+- VishasController-#5 클라이언트 연결 상태(`client.list`·`client.status`) 표시 반영 요청
 - VishaSynapse-#3 OBS (보류)
 - VishaSynapse-#4 게임컴 입력 (보류, #3 선행)
