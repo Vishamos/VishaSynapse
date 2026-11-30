@@ -83,6 +83,18 @@ function AppendScenario(text) {
     }
 }
 
+// 서버 프로세스 시작 때 시나리오 로그를 비운다 (§6.13.10). 실패해도 서버를 막지 않고 쓰기 실패와 같게 처리한다
+function ClearScenario() {
+    try {
+        fs.mkdirSync(SCENARIO_LOG_DIR, { recursive: true });
+        fs.writeFileSync(SCENARIO_LOG_PATH, '');
+    } catch (err) {
+        if (scenarioLogFailed) return;
+        scenarioLogFailed = true;
+        console.error(`시나리오 로그 비우기 실패: ${err.code || err.name}`);
+    }
+}
+
 // 프로세스 종료 코드 기록. 'exit' 핸들러에서 부르므로 동기다
 function WriteExit(exitCode) {
     AppendScenario(`process_exit code=${exitCode}`);
@@ -119,4 +131,4 @@ const Log = Object.freeze({
     Info: (code, message, consoleText) => Write(LogLevel.INFO, code, message, consoleText),
 });
 
-module.exports = { Log, LogCode, WriteExit };
+module.exports = { Log, LogCode, WriteExit, ClearScenario };

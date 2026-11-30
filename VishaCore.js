@@ -3,7 +3,7 @@ const Data = require('./Data');
 const { testConnection, closePool } = require('./VIshaDB/VSDB');
 const { SocketServer, StopAccepting, CloseAllClients } = require('./VishaSynapse/VSServer');
 const { serverEvents } = require('./VishaSynapse/VSServerData');
-const { Log, LogCode, WriteExit } = require('./VishaSynapse/VSLog');
+const { Log, LogCode, WriteExit, ClearScenario } = require('./VishaSynapse/VSLog');
 const SecretStore = require('./Secret/SecretStore');
 const ChzzkStatus = require('./Chzzk/ChzzkStatus');
 const { CreateAuth } = require('./Chzzk/ChzzkAuth');
@@ -18,6 +18,9 @@ const ExitCode = Object.freeze({
     PORT_IN_USE: 4,
     SERVER_START_FAILED: 5,
 });
+
+// 서버 프로세스가 시작할 때 시나리오 로그를 비운다. .env 로드 전 (명세 02 §6.13.10)
+ClearScenario();
 
 // 모든 종료 경로(종료 코드 0·1·2·3·4·5)에서 종료 코드를 시나리오 로그에 남긴다
 process.on('exit', WriteExit);
@@ -153,7 +156,12 @@ async function Shutdown() {
     } catch (err) {
         // 포트 사용 중이면 4, 그 밖(포트 값 오류 포함)은 5 (§2.6f, §2.6h)
         Log.Error(LogCode.SERVER_START_FAILED, `중계 서버 시작 실패: ${err.code || err.name}`);
-        await closePool();
+        try {
+            await closePool();
+        } catch (closeErr) {
+            // 정리 실패로 종료 코드가 1이 되면 컨트롤러가 반복 재시작한다. 원래 종료 코드로 끝낸다 (§2.6i)
+            console.error(`DB 풀 닫기 실패: ${closeErr.code || closeErr.name}`);
+        }
         process.exitCode = err.code === 'EADDRINUSE' ? ExitCode.PORT_IN_USE : ExitCode.SERVER_START_FAILED;
         return;
     }
