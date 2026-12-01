@@ -8,7 +8,7 @@
 ---
 
 ## 시나리오 1: input-overlay 연결과 재연결 (§7.4.2∼7.4.6, §7.4.15)
-준비: `config.json`의 `ObsInput.Host`에 송출컴 주소, `Source`에 게임컴 `io_client` 이름. 송출컴 OBS에서 input-overlay WebSocket 서버를 켠다.
+준비: `%LOCALAPPDATA%\VishaSTD\server\config.json`의 `ObsInput.Host`에 송출컴 주소, `Source`에 게임컴 `io_client`의 `-n` 이름(실측 `gamepc`, 모르면 `""`). 고친 뒤 서버를 다시 켠다(시작할 때만 읽음). 항목별 설명은 VishaSynapse-#17 "준비: 서버 설정". 송출컴 OBS에서 input-overlay WebSocket 서버를 켠다.
 조작:
 1. 서버를 실행한다.
 2. 컨트롤러(41)를 켠다.
