@@ -12,9 +12,8 @@
 | 중계 서버 (`Relay`) | `[vs-Loop]`, `[vs-Message]`, `-Message-Signature`, `-Message-Type`, `-Message-Error`, `-Message-Command`, `-Message-Relay`, `[vs-Client]`, `-Client-Status`, `-Client-Ping` | |
 | DB (`DB`) | `[vs-DB]`, `-DB-Connect`, `-DB-Protocol`, `-DB-Ping`, `-DB-Status` | `-DB-Viewer` (명세 02 §7.2.3) |
 | 치지직 (`Chzzk`) | `[vs-Chzzk]` | |
-| OBS (`OBS`) | `[vs-OBS]` (보류) | |
+| OBS (`OBS`) | `[vs-OBS]` (조종은 보류), `-OBS-Input` (명세 02 §7.4) | |
 | Discord (`Discord`) | `[vs-Discord]` (보류) | |
-| 입력 (`Input`) | | `[vs-Input]` (#4) |
 | 배포·상주 (`Deploy`) | | `[vs-Deploy]` |
 
 - 태그를 붙이지 않는 절: "서버 역할"(요약. 규칙은 하위 태그 절에만 둔다), "프로그램 리스트 연결도"(그림).
