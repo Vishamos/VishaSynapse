@@ -7,7 +7,7 @@
 - `node VishaCore.js` 실제 확인: 종료 코드 4, shutdown·Ctrl+C(0, 1001), 로그 표시, config.json의 ControllerShutdownMinutes, 409·자동 종료, LAN 403, authUrl 브라우저 연동
 - Chzzk 실연동(개발 PC): `npm start` → 인증 URL 동의 → `치지직 상태: connected` → 채팅 1줄로 건수 로그·41 수신 확인. 볼 것: 리디렉션 허용(명세 01 §6 Q1), socket.io-client 2.5.0 호환(Q3), `sessionKey` 위치, CHAT 원본 필드, 재시작 후 토큰 재사용, `RedirectUri`가 localhost면 인증 흐름 시작(루프백 아니면 `disabled`). 실패하면 에러 코드를 알려 준다
 - 실기기 연동(Face iOS → Synapse → Vishamos): 서버·Face 쪽 완료. Vishamos 프로젝트 변경(protocol README §8, 수신 버퍼 ≥ 1,092B)과 클라이언트 3개 이슈화 여부 결정. 다른 PC 접속은 실행 PC 방화벽 TCP 4000 허용
-- qa 시나리오 `docs/qa/relay-chzzk-1.md` 1∼10 실행(1∼6은 임시 폴더, 7∼10은 실제 환경·컨트롤러). Relay-15 뒤에는 서버가 시작할 때 `logs/qa-scenario.log`를 비우므로, 시나리오 하나가 끝날 때마다 파일 이름을 바꿔 두고 모아서 qa 재호출
+- qa 시나리오 `docs/qa/relay-chzzk-1.md` 1∼10 실행(1∼6은 임시 폴더, 7∼10은 실제 환경·컨트롤러), `docs/qa/obs-input-1.md` 1∼5 실행(송출컴 OBS → 게임컴 io_client → Synapse → Vishamos → 컨트롤러 순으로 띄움). Relay-15 뒤에는 서버가 시작할 때 `logs/qa-scenario.log`를 비우므로, 시나리오 하나가 끝날 때마다 파일 이름을 바꿔 두고 모아서 qa 재호출
 - 컨트롤러(41) 실제 실행으로 연결 상태 알림 확인(명세 02 §5.10): 41 등록 때 `client.list`, 클라이언트 접속·종료 때 `client.status`, 응답 지연 때 `delay`→`connected`, ping 미응답 끊김 때 `reason: ping_timeout`
 - OBS 입력 실접속(OBS-1): 서버 `config.json`의 `ObsInput.Host`에 송출컴 LAN 주소, `ObsInput.Source`에 `gamepc`를 넣고 서버 실행 → 로그 `OBS_INPUT_STATUS connected` 확인. 게임컴은 바탕화면 `io_client\start_io_client.bat` 실행
 - GitHub 웹: Secret scanning Push protection 켜기
