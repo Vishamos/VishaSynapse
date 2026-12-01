@@ -83,8 +83,7 @@ function CreateRelay(settings) {
     function StopMoveTimer() {
         if (moveTimer) clearInterval(moveTimer);
         moveTimer = null;
-        if (pendingMove) AddCount('dropped');
-        pendingMove = null;
+        pendingMove = null; // 못 보낸 좌표는 버림 건수에 넣지 않는다 (§7.4.15 해석)
     }
 
     function HandleKey(event, pressed) {
@@ -137,7 +136,7 @@ function CreateRelay(settings) {
             AddCount('dropped');
             return;
         }
-        if (pendingMove) AddCount('dropped'); // 보내기 전에 새 좌표로 덮인 값
+        // 보내기 전에 새 좌표로 덮인 값은 버림 건수에 넣지 않는다. 30fps 묶음이라 늘 수천 건이 되어 실제 버림이 묻힌다 (§7.4.15 해석)
         pendingMove = { x: event.x, y: event.y };
         EnsureMoveTimer();
     }
