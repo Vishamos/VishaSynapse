@@ -17,7 +17,7 @@ Relay(중계 서버), Chzzk(치지직), DB, OBS, Deploy(배포·상주), Dep(의
 
 ## OBS. OBS
 - [ ] OBS-1 [P1] input-overlay 연결·설정·재연결·상태(`obs.input.status`)·로그 — 기획: [vs-OBS-Input] / 명세: 02 §7.4.2∼7.4.6·§7.4.15·§7.4.16 / 이슈: VishaSynapse-#4
-- [ ] OBS-2 [P1] 입력 거르기·변환 후 11 전송(키·버튼·휠 JSON, 이동 바이너리, 끊김 시 up) — 기획: [vs-OBS-Input] / 명세: 02 §7.4.7∼7.4.14 / 이슈: VishaSynapse-#4
+- [ ] OBS-2 [P1] 입력 거르기·변환 후 11 전송(키·버튼·휠 JSON, 이동 바이너리, 끊김 시 up) — 기획: [vs-OBS-Input] / 명세: 02 §7.4.7∼7.4.14 / 이슈: VishaSynapse-#4, Vishamos-#9(수신)
 
 ## Dep. 의존성·설정
 - [ ] Dep-3 [P2] 전역 `@google/gemini-cli@0.22.4` 업데이트 또는 삭제
