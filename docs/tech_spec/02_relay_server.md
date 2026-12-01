@@ -21,6 +21,7 @@
 | §2.6i, §6.13.10 | `VishaCore.js`, `VishaSynapse/VSLog.js` | 구현 2026-11-30 758b77b (`.temp` 확인·`test/` 104건 통과. 풀 닫기 실패 경로는 코드 검토만, `VishaCore.js` 미실행) | Relay-14·15 |
 | §5.10 | `VishaSynapse/` VSHandler·VSServer·VSServerCommand·VSServerData | 구현 2026-11-30 ea7025e (47125 로컬 확인: client.list·connected·disconnected closed. `delay`·`ping_timeout`은 코드 검토만. `test/` 104건 통과, 새 메시지 전용 테스트 없음, qa 미실행) | Relay-16 |
 | §7.4.2∼7.4.6, §7.4.15, §7.4.16 | **`ObsInput/ObsInput.js`(새)**, `VishaCore.js`, `Data.js`, `VishaSynapse/` VSHandler(`controllerListed`)·VSServerCommand·VSLog | 구현 2026-12-01 (가짜 input-overlay 서버로 연결·재연결·상태·64KB·501 확인, 실제 OBS 접속 미확인. 수신 훅만 두고 전송은 OBS-2. `test/Data.test.js` 기본값 비교 1건이 `ObsInput` 추가로 실패, qa가 갱신. security 문제 없음) | OBS-1 |
+| §7.4.7∼7.4.14 | **`ObsInput/ObsInputRelay.js`(새)**, `VishaCore.js` | 구현 2026-12-01 0cfa048 (가짜 input-overlay·가짜 11로 확인, 실제 OBS·Vishamos 미확인, qa 미실행). 해석: 키 구분 `rawcode`, down은 11에 실제로 보낸 것만 기록, up은 기록 없어도 보냄, 정상 종료(Stop) 때는 up 없음, 덮어쓴 이동 좌표도 `OBS_INPUT_COUNT` 버림 건수에 셈 | OBS-2 |
 
 항목 구분: `확정` 기획서·사용자 답변에 명확한 것 / `확정(승인)` 보충한 해석을 사용자가 승인한 것 / `해석` 모호한 부분을 보충한 것(승인 필요) / `보류` 해당 작업을 시작할 때 정함 / `확인 필요` 결정이 필요한 것 / `AI 제안` 기획서에 없는 것
 
