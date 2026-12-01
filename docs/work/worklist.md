@@ -4,7 +4,7 @@
 - 진행 중: 없음
 - 마지막 완료: qa 자동 테스트·구조 검토 통과 0e45f2e(Relay-16 + Chzzk-5 + OBS-1·2, eb7ceb0 포함, 129건)
 - 보류(사용자 결정 2026-12-01): qa 최종 판정(자동 테스트·구조 검토는 742c6d5·0e45f2e에서 통과, 시나리오 실행 대기: VishaSynapse-#16·#17)과 치지직 실연동(VishaSynapse-#18). 사용자가 실행하고 이슈에 체크하면 qa 호출
-- 다음: push 전 security(push 안 한 커밋 전체) → Relay-13·11
+- 다음: push(사용자, push 안 한 커밋은 문서뿐이라 security 대상 아님) → Relay-13·11(같은 파일이라 묶음)
 
 ## 영역
 Relay(중계 서버), Chzzk(치지직), DB, OBS, Deploy(배포·상주), Dep(의존성·설정), Doc(문서·공개 준비) / 다음 번호: Relay-17, Chzzk-8, DB-1, OBS-3, Deploy-1, Dep-5, Doc-7
