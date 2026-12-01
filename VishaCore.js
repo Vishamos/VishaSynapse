@@ -9,6 +9,7 @@ const ChzzkStatus = require('./Chzzk/ChzzkStatus');
 const { CreateAuth } = require('./Chzzk/ChzzkAuth');
 const { CreateSession } = require('./Chzzk/ChzzkSession');
 const ObsInput = require('./ObsInput/ObsInput');
+const { CreateRelay } = require('./ObsInput/ObsInputRelay');
 
 const CLIENT_SECRET_NAME = 'chzzk_client_secret';
 
@@ -34,6 +35,7 @@ const TOKEN_SAVE_WAIT_MS = 5 * 1000; // 명세 02 §2.6d ②
 // 정상 종료 때 닫을 치지직 객체 (StartChzzk가 만든 뒤 채운다)
 let chzzkAuth = null;
 let chzzkSession = null;
+let obsRelay = null;
 let shuttingDown = false;
 
 // 치지직을 쓰지 않으면 상태는 disabled 그대로 두고 이유만 남긴다 (명세 01 §5.5)
@@ -132,6 +134,7 @@ async function Shutdown() {
     await CloseAllClients();
     // ④ 치지직 세션·콜백 서버·DB 풀 닫기
     ObsInput.Stop();
+    if (obsRelay) obsRelay.Stop();
     if (chzzkSession) chzzkSession.Stop();
     if (chzzkAuth) chzzkAuth.Stop();
     try {
@@ -180,7 +183,8 @@ async function Shutdown() {
     process.on('SIGINT', Shutdown);
     // OBS 입력: 접속 실패가 서버 시작을 막지 않는다 (명세 02 §7.4.4)
     try {
-        ObsInput.Start(serverData.ObsInput);
+        obsRelay = CreateRelay(ObsInput.ReadSettings(serverData.ObsInput));
+        ObsInput.Start(serverData.ObsInput, obsRelay);
     } catch (err) {
         Log.Warn(LogCode.OBS_INPUT_STATUS, `OBS 입력 시작 오류: ${err.code || err.name}`);
     }
