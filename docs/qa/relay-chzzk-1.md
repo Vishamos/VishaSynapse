@@ -2,7 +2,7 @@
 
 - 작성: 2026-11-27 (VishaSynapse-QA), 기준 커밋 0128466 / 갱신: 2026-11-30, 기준 커밋 aab5472 (Relay-10 반영)
 - 자동 테스트로 확인한 것: `test/` 11개 파일(104개), `node --test test/`. 아래는 `node VishaCore.js` 실제 실행·컨트롤러·치지직 실연동이 필요해 자동으로 못 한 것이다.
-- **상태: 사용자 실행 대기.** 판정은 `logs/qa-scenario.log`(Relay-10, 0a32bc8)로 한다. 한 줄 형식은 `[HH:mm:ss.fff] <이벤트>`이고, 이벤트는 서버 로그 code의 소문자(예: `SERVER_STARTED` → `server_started`)와 종료 때의 `process_exit code=<n>`이다. message·주소·URL은 쓰지 않는다.
+- **상태: 1·2 제외, 3∼6 qa 실행 통과(2026-12-01), 7∼10 사용자 실행 대기.** 판정은 `logs/qa-scenario.log`(Relay-10, 0a32bc8)로 한다. 한 줄 형식은 `[HH:mm:ss.fff] <이벤트>`이고, 이벤트는 서버 로그 code의 소문자(예: `SERVER_STARTED` → `server_started`)와 종료 때의 `process_exit code=<n>`이다. message·주소·URL은 쓰지 않는다.
 - "기대 로그 (순서대로)"는 그 줄들이 그 순서로 나오는지 본다. 사이에 다른 줄(`client_connected`, `db_connected` 등)이 끼어도 실패가 아니다.
 
 ## 실행 전 준비 (매 시나리오마다)
@@ -27,7 +27,7 @@
 
 ---
 
-## 시나리오 1: Ctrl+C 정상 종료 (§2.6d·§2.6e, 종료 코드 0)
+## 시나리오 1: Ctrl+C 정상 종료 (§2.6d·§2.6e, 종료 코드 0) — 제외(백그라운드 운용, 2026-12-01 사용자 결정)
 조작:
 1. 준비한 창에서 `node VishaCore.js`를 실행한다.
 2. 콘솔에 "WebSocket 서버가 47125포트에서 실행 중입니다."가 나오면 Ctrl+C를 한 번 누른다.
@@ -44,7 +44,7 @@
 
 지금 확인하는 방법: 콘솔에 "정상 종료 시작", `$LASTEXITCODE`가 `0`.
 
-## 시나리오 2: Ctrl+C 두 번 (§2.6e)
+## 시나리오 2: Ctrl+C 두 번 (§2.6e) — 제외(백그라운드 운용, 2026-12-01 사용자 결정)
 조작:
 1. 시나리오 1처럼 실행하고, 실행 중이 되면 Ctrl+C를 빠르게 두 번 누른다.
 
@@ -175,4 +175,11 @@
 ## 결과
 | 시나리오 | 결과 | 실패한 줄 |
 |---|---|---|
-| 1∼10 | 사용자 실행 대기 (로그 지점은 Relay-10 0a32bc8로 반영, VishaSynapse-#12) | |
+| 1·2 | 제외(백그라운드 운용, 2026-12-01 사용자 결정). 서버는 컨트롤러가 백그라운드로 실행하므로 Ctrl+C 경로는 사용자 시나리오에서 뺀다 | |
+| 3 | 통과 (qa 실행, 2026-12-01, `logs/qa-scenario-rc3.log`). 창 B: server_starting → db_connect_failed → server_start_failed → process_exit code=4, 종료 코드 4, 콘솔 "중계 서버 시작 실패: EADDRINUSE", Node 오류 스택 없음. 창 A는 Ctrl+C 대신 가짜 41의 server.shutdown으로 종료(종료 코드 0) | |
+| 4 | 통과 (qa 실행, 2026-12-01, `logs/qa-scenario-rc4.log`). server_starting → db_connect_failed → server_start_failed → process_exit code=5, 종료 코드 5, 콘솔 "SOCKET_PORT_INVALID" | |
+| 5 | 통과 (qa 실행, 2026-12-01, `logs/qa-scenario-rc5.log`). server_starting → process_exit code=3, server_started 없음, 종료 코드 3, 콘솔 "설정 파일 읽기 실패: SyntaxError" | |
+| 6 | 통과 (qa 실행, 2026-12-01, `logs/qa-scenario-rc6.log`). server_starting → process_exit code=2, 종료 코드 2, 콘솔 ".env 로드 실패: ENOENT" | |
+| 7∼10 | 사용자 실행 대기 (로그 지점은 Relay-10 0a32bc8로 반영, VishaSynapse-#12) | |
+
+- qa 실행 방법(3∼6): 임시 `LOCALAPPDATA`(`%TEMP%\vs-qa`, 빈 `.env`, 준비 단계의 `config.json`)에서 자식 프로세스로 `node VishaCore.js`를 띄우고, 비밀 환경 변수를 물려주지 않도록 필요한 환경 변수(PATH·TEMP 등)만 넘겼다. DB는 `DB_ENV_MISSING`으로 접속 시도 없이 실패, 치지직은 `ClientId`가 비어 disabled. 실행 뒤 임시 폴더를 지웠다.

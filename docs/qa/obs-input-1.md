@@ -2,7 +2,7 @@
 
 - 작성: 2026-12-01 (VishaSynapse-QA), 기준 커밋 eb7ceb0
 - 자동 테스트로 확인한 것: `test/ObsInput.test.js`(가짜 input-overlay 서버로 연결·재연결·상태·64KB), `test/ObsInputRelay.test.js`(거르기·변환·이동 주기·끊김 up·1분 건수), `test/VSClientStatus.test.js`(client.list·client.status, ping은 가짜 타이머), `test/ChzzkAuth.test.js`(state 비교). 아래는 실제 OBS·Vishamos·컨트롤러·`node VishaCore.js` 실행이 필요해 자동으로 못 한 것이다.
-- **상태: 사용자 실행 대기**(Input 구현 뒤 모아서 실행). 준비·로그 파일 비우기는 `docs/qa/relay-chzzk-1.md`의 "실행 전 준비"와 같다.
+- **상태: 5는 qa 실행 통과(2026-12-01), 1∼4는 사용자 실행 대기**(Input 구현 뒤 모아서 실행). 준비·로그 파일 비우기는 `docs/qa/relay-chzzk-1.md`의 "실행 전 준비"와 같다.
 - 시나리오 로그에는 code 소문자만 남는다(`OBS_INPUT_STATUS` → `obs_input_status`). 상태 값(connected 등)·건수는 로그 파일에 없으므로 "눈으로 확인"은 컨트롤러 화면이나 서버 콘솔로 본다.
 
 ---
@@ -84,4 +84,5 @@
 ## 결과
 | 시나리오 | 결과 | 실패한 줄 |
 |---|---|---|
-| 1∼5 | 사용자 실행 대기 | |
+| 1∼4 | 사용자 실행 대기 | |
+| 5 | 통과 (qa 실행, 2026-12-01, `logs/qa-scenario-obs5.log`). db_connect_failed → server_started → chzzk_status → server_shutdown → process_exit code=0, 종료 코드 0. 콘솔 "치지직 상태: disabled (Chzzk.RedirectUri 루프백 아님)" — DB가 실패한 상태에서도 DB 사유가 아니라 루프백 사유로 나와 루프백 검사가 먼저임을 확인. 4100 포트는 실행 전·실행 중 모두 열리지 않음. 2번(Ctrl+C) 대신 가짜 41의 `server.shutdown`으로 같은 정상 종료 경로를 탔다(Ctrl+C 경로는 백그라운드 운용으로 사용자 시나리오에서 제외, 2026-12-01) | |

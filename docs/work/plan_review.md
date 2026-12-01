@@ -4,9 +4,8 @@
 
 ## 사용자 확인 이슈 (라벨 `사용자확인`, 시험 운영: VishasAgent-#13)
 실행·확인한 항목은 이슈 체크박스를 켜고, 댓글에는 로그 파일 이름과 실패 증상만 적는다(콘솔 내용·주소·토큰·URL 금지).
-- P1 VishaSynapse-#16 qa 시나리오 `relay-chzzk-1` 1∼10 (`node VishaCore.js` 실제 확인 포함)
-- P1 VishaSynapse-#17 qa 시나리오 `obs-input-1` 1∼5 (OBS 입력 실접속·컨트롤러 연결 상태 포함)
-- P1 VishaSynapse-#18 치지직 실연동 (6/7 확인, 남은 1건은 qa #17-5 결과로 닫음)
+- P1 VishaSynapse-#16 qa 시나리오 `relay-chzzk-1` 7∼10 (실제 환경·컨트롤러. 1·2 제외, 3∼6 qa 통과)
+- P1 VishaSynapse-#17 qa 시나리오 `obs-input-1` 3·4 (키 누른 채 끊김, 컨트롤러 연결 상태. 1·2 사용자 확인, 5 qa 통과)
 
 ## 사용자 할 일
 - push(GitHub Desktop) → VishasController-#2에 정수 분·인증 URL 자동 재발급 댓글
