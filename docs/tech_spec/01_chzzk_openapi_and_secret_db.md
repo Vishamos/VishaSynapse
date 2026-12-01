@@ -15,11 +15,11 @@
 | §8 | `socket.io-client@2.5.0` 설치 | 완료 2026-11-16 | G4 |
 | §2 | `Chzzk/ChzzkApi.js`, `tools/chzzk-check.js` | 완료 2026-11-16 (앱 인증 성공) | G5 |
 | §2 삭제 | 비공식 연동 코드 5개 | 완료 2026-11-16 | G9 |
-| §5.2, §5.3 | `Chzzk/ChzzkAuth.js`, `Chzzk/CallbackServer.js` | 구현 2026-11-25 (가짜 API·저장소로 로컬 확인, 실연동 미확인, security 통과) | Chzzk-1 |
-| §5.4, §7 | `Chzzk/ChzzkSession.js`, `ChzzkApi.userHeaders` | 구현 2026-11-25 (가짜 소켓과 실제 socket.io 실패 경로 확인, 실연동 미확인) | Chzzk-2 |
+| §5.2, §5.3 | `Chzzk/ChzzkAuth.js`, `Chzzk/CallbackServer.js` | 구현 2026-11-25 (가짜 API·저장소로 로컬 확인, security 통과). 실연동 확인 2026-12-01(인증·재시작 뒤 토큰 재사용, VishaSynapse-#18) | Chzzk-1 |
+| §5.4, §7 | `Chzzk/ChzzkSession.js`, `ChzzkApi.userHeaders` | 구현 2026-11-25 (가짜 소켓과 실제 socket.io 실패 경로 확인). 실연동 확인 2026-12-01(채팅 수신·41 전달, VishaSynapse-#18) | Chzzk-2 |
 | §5.5, §7 | `Chzzk/ChzzkStatus.js`, `VishaSynapse/` VSServerCommand·VSServerData·VSHandler | 구현 2026-11-25 (4998 포트 로컬 동작 확인) | Chzzk-4 |
 | §4 `SocketPort` | `VishaSynapse/VSServer.js`, `VishaCore.js`, `Data.js`(기본값 4000) | 완료 2026-11-17 | C6 |
-| §4, §5.1 | `Data.js` config(나머지 항목), `VishaCore.js` 시작 순서 | 구현 2026-11-25 (VishaCore 미실행) | Chzzk-3 |
+| §4, §5.1 | `Data.js` config(나머지 항목), `VishaCore.js` 시작 순서 | 구현 2026-11-25. 실제 `node VishaCore.js` 실행 확인 2026-12-01(VishaSynapse-#18) | Chzzk-3 |
 | §4(RedirectUri 루프백), §5.1(사유 문구), §5.2-4(timingSafeEqual) | `VishaCore.js`, `Chzzk/ChzzkAuth.js` | 구현 2026-11-30 6ceddf2 (`test/` 104건 통과, 새 경로 테스트 없음, `VishaCore.js` 미실행, qa 미실행) | Chzzk-5 |
 | §10 | CLAUDE.md·ARCHITECTURE.md 갱신 | 완료 2026-11-22 (`.env.example`은 만들지 않음, 사용자 결정) | Doc-1 |
 
@@ -178,9 +178,9 @@
 
 | # | 내용 | 확인 방법 |
 |---|---|---|
-| Q1 | 앱 등록에서 `http://localhost` 리디렉션 URL이 허용되는지 | 앱 등록 시 직접 확인 |
-| Q2 | 앱 등록 위치와 승인 절차 | 치지직 개발자 센터 |
-| Q3 | `socket.io-client@2.5.0`이 실제 세션 서버와 호환되는지 (문서는 2.0.3까지 명시) | 첫 접속 테스트. 안 되면 재논의 (2.0.3은 치명 취약점 3건) |
+| Q1 | 앱 등록에서 `http://localhost` 리디렉션 URL이 허용되는지 | **확인됨 2026-12-01**: 허용됨(사용자 실연동, VishaSynapse-#18) |
+| Q2 | 앱 등록 위치와 승인 절차 | **확인됨 2026-12-01**: 치지직 개발자 센터에서 등록·사용 중(VishaSynapse-#18) |
+| Q3 | `socket.io-client@2.5.0`이 실제 세션 서버와 호환되는지 (문서는 2.0.3까지 명시) | **확인됨 2026-12-01**: 호환(세션 접속·채팅 수신, VishaSynapse-#18). 대응은 §8 |
 | Q4 | 세션 URL 유효 시간 | 문서에 없음. 발급 즉시 접속하도록 구현 |
 
 ## 7. 컨트롤러(41)로 보내는 메시지 (2026-11-25)
@@ -215,6 +215,7 @@
 
 - 설치: 사용자 승인 후 `npm install socket.io-client@2.5.0 --save-exact --ignore-scripts`
 - 2.0.3은 치명 3건 포함 6건이라 쓰지 않는다.
+- **2.5.0 유지 (2026-12-01, Dep-4 결론):** 실연동에서 세션 서버와 호환 확인(§6 Q3). 3.x·4.x 클라이언트는 2.x 서버와 프로토콜이 달라 접속할 수 없으므로 올리지 않는다. `npm audit` 중간 3건(`parseuri` ReDoS)은 파싱 대상이 치지직 API가 준 URL뿐이라 수용한다. 치지직이 세션 서버를 바꾸거나 2.x 패치가 나오면 다시 본다. 보안 보고: `.private/security/2026-11-27_1400.md`, `2026-12-01_1355.md`.
 
 ## 9. 사용자 사전 작업
 
