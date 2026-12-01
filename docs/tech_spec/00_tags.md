@@ -1,6 +1,6 @@
 # 기획 태그와 작업 번호 영역 (확정 2026-11-18, 접두어 변경 2026-11-27)
 
-명세 "근거" 열과 worklist 작업 번호가 이 표를 따른다(plan_review에서 옮김 2026-11-30).
+명세 "근거" 열과 worklist 작업 번호가 이 표를 따른다.
 
 - 2026-11-27 사용자가 노션에서 접두어를 `Synapse-` → `vs-`로 바꿨다(VishaSynapse의 "내부 태그 축약"). 뒷부분 이름은 그대로라 `[Synapse-X]` = `[vs-X]`. 커밋 메시지에 남은 옛 접두어는 그대로 둔다.
 - 다른 프로젝트 태그(`[vc-…]` 컨트롤러 등)는 이 표에 넣지 않는다.
@@ -10,7 +10,7 @@
 | 영역 (작업 번호 접두어) | 사용 중 | 내용이 생기면 붙일 예정 |
 |---|---|---|
 | 중계 서버 (`Relay`) | `[vs-Loop]`, `[vs-Message]`, `-Message-Signature`, `-Message-Type`, `-Message-Error`, `-Message-Command`, `-Message-Relay`, `[vs-Client]`, `-Client-Status`, `-Client-Ping` | |
-| DB (`DB`) | `[vs-DB]`, `-DB-Connect`, `-DB-Protocol`, `-DB-Ping`, `-DB-Status` | `-DB-Viewer` (plan_review Q11) |
+| DB (`DB`) | `[vs-DB]`, `-DB-Connect`, `-DB-Protocol`, `-DB-Ping`, `-DB-Status` | `-DB-Viewer` (명세 02 §7.2.3) |
 | 치지직 (`Chzzk`) | `[vs-Chzzk]` | |
 | OBS (`OBS`) | `[vs-OBS]` (보류) | |
 | Discord (`Discord`) | `[vs-Discord]` (보류) | |
