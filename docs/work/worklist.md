@@ -21,7 +21,7 @@ Relay(중계 서버), Chzzk(치지직), DB, OBS, Deploy(배포·상주), Dep(의
 
 ## Dep. 의존성·설정
 - [ ] Dep-3 [P2] 전역 `@google/gemini-cli@0.22.4` 업데이트 또는 삭제
-- [ ] Dep-4 [P2] `npm audit` moderate 3건(socket.io-client 2.x 체인), 치지직 실연동 확인 뒤 대응 판단 — 보안: .private/security/2026-11-27_1400.md
+- [ ] Dep-4 [P2] `npm audit` moderate 3건(socket.io-client 2.x 체인), 치지직 실연동 확인 뒤 대응 판단(4.x 올림은 치지직 세션 서버 호환 불가 가능성, 명세 01 §8) — 보안: .private/security/2026-11-27_1400.md, 2026-12-01_0000.md(재확인, 변화 없음)
 
 ## Doc. 문서·공개 준비
 - [ ] Doc-2 [P2] README 보강 (설치, `.env` 위치, 실행 방법, 로컬 전용, "REST API" 표현 수정)
