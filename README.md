@@ -51,7 +51,6 @@ node tools/secret-selftest.js   # 비밀 값 암호화 저장 확인
 ## 문서
 
 - [구조와 중계 프로토콜](docs/ARCHITECTURE.md)
-- [기획서](docs/specs/VishaSynapse_spec.md)
 - [치지직 연동·비밀 값 저장 기술 명세](docs/tech_spec/01_chzzk_openapi_and_secret_db.md)
 
 ## 라이선스

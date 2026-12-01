@@ -141,3 +141,6 @@ dist
 
 # 공개하지 않는 보고서 (security 점검 결과 등)
 .private/
+
+# 개발 중 임시 스크립트 (위 vuepress 절의 .temp와 같지만 프로젝트 용도로 명시)
+.temp/

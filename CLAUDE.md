@@ -31,7 +31,6 @@ Node.js(v26, CommonJS) 통합 중계 서버. 방송용 기기·프로그램을 W
 | `docs/tech_spec/00_tags.md` | 기획 태그와 작업 번호 영역 |
 | `docs/protocol/README.md` | 클라이언트용 통신 규칙(명세 02에서 옮김. 명세 02가 바뀌면 함께 고친다) |
 | `docs/qa/` | qa 사용자 시나리오 |
-| `docs/specs/` | 이전 기획서 초안(읽기 전용, 정리 예정) |
 | `test/` | 명세 기준 회귀 테스트(qa 작성, 커밋) |
 | `.temp/` | 개발 중 임시 스크립트(git 제외) |
 | `.private/` | 공개하지 않는 보고서(security 결과, git 제외) |

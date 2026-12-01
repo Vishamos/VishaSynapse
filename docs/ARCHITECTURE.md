@@ -22,7 +22,6 @@ Chzzk/                치지직 공식 Open API 연동, 채팅 → 컨트롤러(
   ChzzkStatus.js      연동 상태 4개, 41로 chzzk.status·chzzk.chat 전송, 1분 건수 로그
 tools/                사용자용 확인·입력 도구 (db-check, secret-selftest, set-secret, chzzk-check)
 start.bat             실행 PC용: .env 확인 → npm ci --ignore-scripts → npm start
-TestArea/             연습용 코드 (공개 전 제거 예정, Doc-4)
 ```
 
 의존 방향: `VishaCore` → `ChzzkAuth`·`ChzzkSession`(서로 콜백으로 연결) → `ChzzkStatus` → `VSHandler`·`VSServerData`. OBS, 게임컴 입력은 보류 중이라 아직 없다(이슈 #3·#4).
