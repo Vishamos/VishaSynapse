@@ -215,17 +215,17 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 
 | type | 형식 |
 |---|---|
-| `obs.input.key` | `{"to":11,"from":121,"type":"obs.input.key","data":{"state":"down","keycode":30,"rawcode":65}}` |
+| `obs.input.key` | `{"to":11,"from":121,"type":"obs.input.key","data":{"state":"down","keycode":83,"rawcode":32}}` |
 | `obs.input.mouse` | `{"to":11,"from":121,"type":"obs.input.mouse","data":{"state":"down","button":1}}` |
-| `obs.input.wheel` | `{"to":11,"from":121,"type":"obs.input.wheel","data":{"rotation":-1,"direction":3}}` |
+| `obs.input.wheel` | `{"to":11,"from":121,"type":"obs.input.wheel","data":{"rotation":-360,"direction":3}}` |
 
 | 키 | 내용 |
 |---|---|
 | `state` | `down`·`up`. 상태가 바뀔 때만 온다(누르고 있는 동안의 반복은 서버가 거름) |
-| `keycode` | uiohook 공통 키 코드(정수, input-overlay 값 그대로) |
-| `rawcode` | OS 키 코드(정수). 게임컴이 Windows면 가상 키 코드(VK) |
+| `keycode` | input-overlay 키 코드(정수, 값 그대로). 표준 uiohook 표와 다르므로(예: Enter 129, Space 83) 키 구분에 쓰지 않는다 |
+| `rawcode` | OS 키 코드(정수). 게임컴이 Windows면 가상 키 코드(VK, 예: Enter 13, Space 32). **키 구분은 이 값으로 한다** |
 | `button` | 1 왼쪽, 2 오른쪽, 3 가운데, 4·5 추가 버튼 |
-| `rotation` | 휠 회전량(정수). 부호가 방향 |
+| `rotation` | 휠 회전(정수). **부호만 쓴다**: 음수 = 아래로(몸 쪽으로) 굴림. 크기는 OS 설정에 따라 다르다(한 칸에 -360 실측) |
 | `direction` | 3 세로 휠, 4 가로 휠 |
 
 - 서버와 input-overlay의 연결이 끊기면, 눌린 채로 남은 키·버튼마다 `up`이 온다.
