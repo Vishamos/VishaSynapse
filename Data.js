@@ -8,6 +8,7 @@ const defaultData = {
         CallbackPort: 4100,
         RedirectUri: 'http://localhost:4100/chzzk/callback'
     },
+    ObsInput: { Host: '', Port: 16899, Source: '', MouseMoveFps: 30 }, // 명세 02 §7.4.3
     SocketPort: 4000,
     ControllerShutdownMinutes: 10, // 명세 02 §5.9.5
 }

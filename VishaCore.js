@@ -8,6 +8,7 @@ const SecretStore = require('./Secret/SecretStore');
 const ChzzkStatus = require('./Chzzk/ChzzkStatus');
 const { CreateAuth } = require('./Chzzk/ChzzkAuth');
 const { CreateSession } = require('./Chzzk/ChzzkSession');
+const ObsInput = require('./ObsInput/ObsInput');
 
 const CLIENT_SECRET_NAME = 'chzzk_client_secret';
 
@@ -130,6 +131,7 @@ async function Shutdown() {
     // ③ 모든 클라이언트를 1001로 끊음
     await CloseAllClients();
     // ④ 치지직 세션·콜백 서버·DB 풀 닫기
+    ObsInput.Stop();
     if (chzzkSession) chzzkSession.Stop();
     if (chzzkAuth) chzzkAuth.Stop();
     try {
@@ -158,6 +160,7 @@ async function Shutdown() {
     // DB 연결이 실패해도 서버는 계속 동작한다 (§2.5). 치지직만 건너뛴다 (§2.5a)
     const dbOk = await testConnection();
     ChzzkStatus.Init();
+    ObsInput.Init();
     try {
         await SocketServer(serverData.SocketPort);
     } catch (err) {
@@ -175,6 +178,12 @@ async function Shutdown() {
     // 중계 서버가 열린 뒤부터 정상 종료 순서를 쓴다. 그 전의 Ctrl+C는 Node 기본 동작(즉시 종료)
     serverEvents.on('shutdown', Shutdown);
     process.on('SIGINT', Shutdown);
+    // OBS 입력: 접속 실패가 서버 시작을 막지 않는다 (명세 02 §7.4.4)
+    try {
+        ObsInput.Start(serverData.ObsInput);
+    } catch (err) {
+        Log.Warn(LogCode.OBS_INPUT_STATUS, `OBS 입력 시작 오류: ${err.code || err.name}`);
+    }
     try {
         await StartChzzk(serverData, dbOk);
     } catch (err) {

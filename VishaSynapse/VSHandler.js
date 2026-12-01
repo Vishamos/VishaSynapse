@@ -164,6 +164,8 @@ function Register(client, message) {
     // chzzk.status(registered 리스너) 다음에 보낸다 (§5.10.2)
     if (client.signature === Signature.CONTROLLER) {
         SendClientList(client);
+        // client.list 다음에 보낼 41 전용 상태(obs.input.status, 명세 02 §7.4.6)
+        serverEvents.emit('controllerListed', client);
     } else {
         NotifyClientStatus(client, ClientState.CONNECTED);
     }

@@ -41,6 +41,8 @@ const LogCode = Object.freeze(Object.fromEntries([
     'CHZZK_SESSION_RETRY',
     'CHZZK_REVOKED',
     'CHZZK_CHAT_INVALID',
+    'OBS_INPUT_STATUS',
+    'OBS_INPUT_COUNT',
 ].map((code) => [code, code])));
 
 const LogLevel = Object.freeze({ ERROR: 'error', WARN: 'warn', INFO: 'info' });
