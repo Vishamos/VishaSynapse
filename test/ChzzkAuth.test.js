@@ -216,6 +216,21 @@ test('§5.2-4: state가 다르거나 없으면 거부하고 토큰을 요청하�
     assert.equal(urls.length, 1, '불일치는 재발급하지 않는다');
 });
 
+test('§5.2-4(Chzzk-5): 길이가 같지만 다른 state, 길이가 다른 state(앞부분 일치·빈 문자열), 문자열이 아닌 state는 거부하고 맞는 state만 받는다', async () => {
+    const api = { request: mock.fn(async () => tokenContent(1)) };
+    const { auth, urls } = setup({ api });
+    auth.StartAuthFlow();
+    const good = stateOf(urls[0]);
+    const flipped = (good[0] === 'a' ? 'b' : 'a') + good.slice(1);
+    for (const bad of [flipped, good.slice(0, -1), `${good}x`, '', 12345, { value: good }, [good]]) {
+        assert.equal(await auth.HandleCallback({ code: 'c', state: bad, error: null }), false, JSON.stringify(bad));
+    }
+    assert.equal(api.request.mock.callCount(), 0);
+    assert.ok(logsOf('CHZZK_CALLBACK_REJECTED').length >= 7);
+    assert.equal(await auth.HandleCallback({ code: 'c', state: good, error: null }), true);
+    assert.equal(api.request.mock.callCount(), 1);
+});
+
 test('§7.1.3b·§7.1.3c: 만료된 state로 콜백이 오면 거부하고 새 URL을 만들며 이때는 CHZZK_AUTH_REQUIRED를 다시 남긴다', async () => {
     // 만료 판정만 보려고 Date만 앞당긴다(재발급 타이머는 실제 타이머이며 afterEach의 Stop이 정리한다)
     mock.timers.enable({ apis: ['Date'], now: 0 });

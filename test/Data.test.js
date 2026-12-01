@@ -41,10 +41,11 @@ after(() => {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
 });
 
-test('명세 01 §4: 파일이 없으면 기본값으로 만들어 저장한다(SocketPort 4000, Chzzk 기본값, ControllerShutdownMinutes 10)', async () => {
+test('명세 01 §4·명세 02 §7.4.3: 파일이 없으면 기본값으로 만들어 저장한다(SocketPort 4000, Chzzk 기본값, ObsInput 기본값, ControllerShutdownMinutes 10)', async () => {
     const data = await Data.loadData();
     const expected = {
         Chzzk: { ClientId: '', CallbackPort: 4100, RedirectUri: 'http://localhost:4100/chzzk/callback' },
+        ObsInput: { Host: '', Port: 16899, Source: '', MouseMoveFps: 30 },
         SocketPort: 4000,
         ControllerShutdownMinutes: 10,
     };
