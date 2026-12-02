@@ -239,6 +239,19 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 
 **컨트롤러(41) 상태 표시**: `{"to":41,"from":121,"type":"obs.input.status","data":{"state":"connected"}}`. `state`는 `disabled`(서버 설정 없음)·`disconnected`·`connected`. 바뀔 때마다, 그리고 41 등록 직후(`client.list` 다음) 한 번 온다.
 
+### 5f. 컨트롤러 → Vishamos: 화면 감지 상태 (등록 2026-12-02)
+
+> 기준: 명세 02 §5.9.12
+
+컨트롤러(41)가 OBS 화면에서 감지한 게임 UI 상태(예: 장착한 아이템)를 Vishamos(11)에게 보낸다. 서버는 일반 중계(§4.1)로 전달할 뿐 `data`를 보지 않는다.
+
+| type | 방향 | 예 |
+|---|---|---|
+| `detect.state` | 41 → 11 | `{"to":11,"from":41,"type":"detect.state","data":{"group":"Equip","value":"EquipSword"}}` |
+
+- **`data` 구조와 보내는 시점은 컨트롤러 명세가 기준이다:** `Vishamos/VishasController:docs/tech_spec/08_screen_detect.md` §4.11·§5·§6 @f8543ae. 위 예는 참고용이다.
+- 11이 접속해 있지 않으면 서버가 404를 돌려준다(§6). 컨트롤러는 무시해도 된다.
+
 ---
 
 ## 6. 에러와 연결 종료
