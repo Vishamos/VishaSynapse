@@ -30,6 +30,8 @@ function IsInt32(value) {
 function CreateRelay(settings) {
     const downKeys = new Map(); // rawcode → keycode (§7.4.9, §7.4.14)
     const downButtons = new Set();
+    const releasedKeyTimes = new Map(); // rawcode → 마지막 released의 time (§7.4.9a, §7.4.14)
+    const releasedButtonTimes = new Map();
     let moveTimer = null;
     let pendingMove = null; // 직전 송신 이후 바뀐 최신 좌표 { x, y }
 
@@ -86,12 +88,26 @@ function CreateRelay(settings) {
         pendingMove = null; // 못 보낸 좌표는 버림 건수에 넣지 않는다 (§7.4.15 해석)
     }
 
+    // 마지막 released보다 늦지 않은 time의 pressed는 늦게 도착한 반복 누름이라 버린다. time이 숫자가 아니면 검사하지 않는다 (§7.4.9a)
+    function IsLatePress(times, id, time) {
+        return Number.isFinite(time) && times.has(id) && time <= times.get(id);
+    }
+
+    function RecordRelease(times, id, time) {
+        if (Number.isFinite(time)) times.set(id, time);
+        else times.delete(id);
+    }
+
     function HandleKey(event, pressed) {
         if (!IsInt(event.keycode) || !IsInt(event.rawcode)) {
             AddCount('dropped');
             return;
         }
         if (pressed) {
+            if (IsLatePress(releasedKeyTimes, event.rawcode, event.time)) {
+                AddCount('dropped');
+                return;
+            }
             if (downKeys.has(event.rawcode)) { // 반복 입력 (§7.4.9)
                 AddCount('dropped');
                 return;
@@ -102,6 +118,7 @@ function CreateRelay(settings) {
             }
         } else {
             downKeys.delete(event.rawcode);
+            RecordRelease(releasedKeyTimes, event.rawcode, event.time);
             SendJson(OBS_INPUT_KEY, { state: State.UP, keycode: event.keycode, rawcode: event.rawcode });
         }
     }
@@ -112,6 +129,10 @@ function CreateRelay(settings) {
             return;
         }
         if (pressed) {
+            if (IsLatePress(releasedButtonTimes, event.button, event.time)) {
+                AddCount('dropped');
+                return;
+            }
             if (downButtons.has(event.button)) {
                 AddCount('dropped');
                 return;
@@ -119,6 +140,7 @@ function CreateRelay(settings) {
             if (SendJson(OBS_INPUT_MOUSE, { state: State.DOWN, button: event.button })) downButtons.add(event.button);
         } else {
             downButtons.delete(event.button);
+            RecordRelease(releasedButtonTimes, event.button, event.time);
             SendJson(OBS_INPUT_MOUSE, { state: State.UP, button: event.button });
         }
     }
@@ -182,6 +204,8 @@ function CreateRelay(settings) {
         const buttons = [...downButtons];
         downKeys.clear();
         downButtons.clear();
+        releasedKeyTimes.clear();
+        releasedButtonTimes.clear();
         for (const [rawcode, keycode] of keys) SendJson(OBS_INPUT_KEY, { state: State.UP, keycode, rawcode });
         for (const button of buttons) SendJson(OBS_INPUT_MOUSE, { state: State.UP, button });
     }
@@ -201,7 +225,7 @@ function CreateRelay(settings) {
         onMessage: Guard(Handle),
         onDisconnected: Guard(Release),
         // 정상 종료 때: 타이머만 정리한다(서버가 곧 닫히므로 up은 보내지 않는다)
-        Stop: () => { StopMoveTimer(); downKeys.clear(); downButtons.clear(); },
+        Stop: () => { StopMoveTimer(); downKeys.clear(); downButtons.clear(); releasedKeyTimes.clear(); releasedButtonTimes.clear(); },
     };
 }
 

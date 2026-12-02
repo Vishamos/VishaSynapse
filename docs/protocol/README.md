@@ -221,7 +221,7 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 
 | 키 | 내용 |
 |---|---|
-| `state` | `down`·`up`. 상태가 바뀔 때만 온다(누르고 있는 동안의 반복은 서버가 거름) |
+| `state` | `down`·`up`. 상태가 바뀔 때만 온다(누르고 있는 동안의 반복과, 뗀 뒤 늦게 온 누름은 서버가 거름) |
 | `keycode` | input-overlay 키 코드(정수, 값 그대로). 표준 uiohook 표와 다르므로(예: Enter 129, Space 83) 키 구분에 쓰지 않는다 |
 | `rawcode` | OS 키 코드(정수). 게임컴이 Windows면 가상 키 코드(VK, 예: Enter 13, Space 32). **키 구분은 이 값으로 한다** |
 | `button` | 1 왼쪽, 2 오른쪽, 3 가운데, 4·5 추가 버튼 |
