@@ -274,7 +274,14 @@ function HandleText(client, data) {
 
 // 바이너리의 문제와 받을 대상 없음에는 에러를 보내지 않는다 (§6.12b)
 function HandleBinary(client, data) {
-    if (client.status === ClientStatus.CONNECTING) return;
+    if (client.status === ClientStatus.CONNECTING) {
+        // 옛 클라이언트의 바이너리 등록을 진단하려고 연결당 첫 1번만 남긴다 (§5.5e-1)
+        if (!client.binaryBeforeRegisterLogged) {
+            client.binaryBeforeRegisterLogged = true;
+            Log.Warn(LogCode.CLIENT_BINARY_BEFORE_REGISTER, `${ClientLabel(client)}: 등록 전 바이너리를 버림 (이후 같은 연결은 로그 없음)`);
+        }
+        return;
+    }
     if (data.length < BINARY_HEADER_LENGTH) return;
     const to = data.readUInt8(BINARY_TO);
     // 서버가 도착지인 바이너리는 무시한다 (§6.8a, §7.0.2)

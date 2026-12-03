@@ -10,6 +10,11 @@ const PING_MISS_LIMIT = 5; // §5.6c
 const MAX_PAYLOAD = 64 * 1024; // §6.5. 넘으면 ws가 1009로 끊는다 (§6.5b)
 const CLOSE_WAIT_MS = 3 * 1000; // §2.6d ③
 
+// 실행 중 서버가 쓰는 값. SocketServer가 시작할 때 options로 바꿀 수 있다 (§5.8a)
+let registerTimeoutMs = REGISTER_TIMEOUT_MS;
+let pingIntervalMs = PING_INTERVAL_MS;
+let pingMissLimit = PING_MISS_LIMIT;
+
 let server = null;
 let pingTimer = null;
 let stopping = false; // 정상 종료 중에는 41이 끊겨도 자동 종료 타이머를 시작하지 않는다
@@ -33,6 +38,7 @@ function CreateClient(socket, remoteAddress) {
         lastPongAt: null,
         latencyMs: null,
         errorLogs: new Map(),   // 에러 code → { at, skipped }. CLIENT_ERROR_SENT 묶기 (§6.13.8)
+        binaryBeforeRegisterLogged: false, // 등록 전 바이너리 로그를 이미 남김 (§5.5e-1)
     };
     // 접속 후 30초 안에 등록하지 않으면 끊는다 (§5.8)
     client.registerTimer = setTimeout(() => {
@@ -42,7 +48,7 @@ function CreateClient(socket, remoteAddress) {
         if (target.readyState !== WebSocket.OPEN) return;
         Log.Warn(LogCode.CLIENT_REGISTER_TIMEOUT, `${ClientLabel(client)}: 등록 시간 초과로 종료`);
         target.close(CloseCode.REGISTER_TIMEOUT.code, CloseCode.REGISTER_TIMEOUT.reason);
-    }, REGISTER_TIMEOUT_MS);
+    }, registerTimeoutMs);
     return client;
 }
 
@@ -70,7 +76,7 @@ function CheckConnections() {
         if (client.status === ClientStatus.CONNECTING) continue;
         if (client.awaitingPong) {
             client.missedPings += 1;
-            if (client.missedPings >= PING_MISS_LIMIT) {
+            if (client.missedPings >= pingMissLimit) {
                 client.status = ClientStatus.DISCONNECT;
                 client.pingTimedOut = true;
                 Log.Warn(LogCode.CLIENT_PING_TIMEOUT, `${ClientLabel(client)}: ping 미응답으로 종료 (${CloseCode.PING_TIMEOUT.code} ${CloseCode.PING_TIMEOUT.reason})`);
@@ -90,8 +96,13 @@ function CheckConnections() {
 }
 
 // 포트에서 듣기 시작하면 resolve, 시작하지 못하면(포트 값 오류, EADDRINUSE 등) err.code를 담아 reject (명세 02 §2.6f, §2.6h)
-const SocketServer = (port) => new Promise((resolve, reject) => {
-    if (!IsValidPort(port)) {
+// options(테스트용, §5.8a): registerTimeoutMs, pingIntervalMs, pingMissLimit. 없으면 명세 값.
+// options를 넘기면 포트 0(OS가 빈 포트 선택)을 허용하고, 서버가 실제로 연 포트로 resolve한다.
+const SocketServer = (port, options) => new Promise((resolve, reject) => {
+    registerTimeoutMs = (options && options.registerTimeoutMs) || REGISTER_TIMEOUT_MS;
+    pingIntervalMs = (options && options.pingIntervalMs) || PING_INTERVAL_MS;
+    pingMissLimit = (options && options.pingMissLimit) || PING_MISS_LIMIT;
+    if (!IsValidPort(port) && !(options && port === 0)) {
         const err = new Error('SocketPort 설정이 올바르지 않습니다 (1~65535 정수).');
         err.code = 'SOCKET_PORT_INVALID';
         throw err;
@@ -104,9 +115,10 @@ const SocketServer = (port) => new Promise((resolve, reject) => {
     server.once('error', OnStartError);
     server.once('listening', () => {
         server.off('error', OnStartError);
-        Log.Info(LogCode.SERVER_STARTED, `WebSocket 서버가 ${port}포트에서 실행 중입니다.`);
-        pingTimer = setInterval(CheckConnections, PING_INTERVAL_MS);
-        resolve();
+        const actualPort = server.address().port;
+        Log.Info(LogCode.SERVER_STARTED, `WebSocket 서버가 ${actualPort}포트에서 실행 중입니다.`);
+        pingTimer = setInterval(CheckConnections, pingIntervalMs);
+        resolve(actualPort);
     });
     server.on('connection', (socket, req) => {
         const client = CreateClient(socket, req.socket.remoteAddress);
