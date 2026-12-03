@@ -125,6 +125,95 @@ test('§6.4c-1: 서버 시그니처로 가는 JSON도 from이 다르면 처리�
     c.ws.close();
 });
 
+test('§5.5f-1: 서버 시그니처로 등록해 404를 받아도 연결은 유지되어 올바른 값으로 다시 등록할 수 있다', async () => {
+    const c = await connect();
+    c.ws.send(JSON.stringify({ to: 0, from: 101, type: 'client.register', data: '' }));
+    await waitFor(() => c.messages[0]);
+    assert.equal(c.messages[0].data.code, 404);
+    c.ws.send(JSON.stringify({ to: 0, from: 22, type: 'client.register', data: '' }));
+    const ok = await waitFor(() => c.messages.find((m) => m.type === 'client.registered'));
+    assert.equal(ok.to, 22);
+    assert.equal(c.closed, null);
+    c.ws.close();
+});
+
+test('§6.4c-1 검사 순서: 등록 전은 401, 없는 목적지는 404가 from 불일치(400)보다 먼저다', async () => {
+    const unregistered = await connect();
+    unregistered.ws.send(JSON.stringify({ to: 0, from: 41, type: 'config.get', data: '' }));
+    let msg = await waitFor(() => unregistered.messages[0]);
+    assert.equal(msg.data.code, 401);
+    unregistered.ws.close();
+
+    const c = await registerAs(22);
+    c.ws.send(JSON.stringify({ to: 200, from: 23, type: 'x', data: '' }));
+    msg = await waitFor(() => c.messages[0]);
+    assert.equal(msg.data.code, 404);
+    c.ws.close();
+});
+
+test('§6.4c-1 검사 순서: from이 맞으면 41 전용 명령은 403, from이 틀리면 403·501 대신 400', async () => {
+    const c = await registerAs(22);
+    for (const type of ['config.get', 'config.set', 'server.shutdown']) {
+        c.messages.length = 0;
+        c.ws.send(JSON.stringify({ to: 0, from: 22, type, data: '' }));
+        let msg = await waitFor(() => c.messages[0]);
+        assert.equal(msg.data.code, 403, type);
+        c.messages.length = 0;
+        c.ws.send(JSON.stringify({ to: 0, from: 41, type, data: '' }));
+        msg = await waitFor(() => c.messages[0]);
+        assert.equal(msg.data.code, 400, type);
+    }
+    for (const to of [0, 111, 121]) {
+        c.messages.length = 0;
+        c.ws.send(JSON.stringify({ to, from: 11, type: 'unknown.type', data: '' }));
+        const msg = await waitFor(() => c.messages[0]);
+        assert.equal(msg.data.code, 400, String(to));
+    }
+    c.ws.close();
+});
+
+test('§6.4c-1: 41이 from을 다르게 보낸 config.set은 처리하지 않는다(400만 오고 config.get 답이 없다)', async () => {
+    const controller = await registerAs(41);
+    controller.ws.send(JSON.stringify({ to: 0, from: 22, type: 'config.set', data: { ControllerShutdownMinutes: 3 } }));
+    await waitFor(() => controller.messages.find((m) => m.type === 'error'));
+    await sleep(100);
+    assert.equal(controller.messages.filter((m) => m.type === 'error' && m.data.code === 400).length, 1);
+    assert.equal(controller.messages.filter((m) => m.type === 'config.get').length, 0);
+    controller.ws.close();
+    await waitFor(() => controller.closed);
+});
+
+test('§5.5e-1·§6.13: 등록 전 바이너리 로그는 41에게 level warn, code CLIENT_BINARY_BEFORE_REGISTER로 간다', async () => {
+    const controller = await registerAs(41);
+    const c = await connect();
+    c.ws.send(Buffer.alloc(0), { binary: true }); // 빈 버퍼도 등록 전 바이너리다
+    c.ws.send(Buffer.from([0, 1, 2]), { binary: true });
+    const logs = () => controller.messages.filter((m) => m.type === 'log' && m.data.code === 'CLIENT_BINARY_BEFORE_REGISTER');
+    await waitFor(() => logs().length > 0);
+    await sleep(100);
+    assert.equal(logs().length, 1);
+    assert.equal(logs()[0].data.level, 'warn');
+    assert.equal(logs()[0].from, 0);
+    // 그 연결은 이어서 등록할 수 있다
+    c.ws.send(JSON.stringify({ to: 0, from: 22, type: 'client.register', data: '' }));
+    await waitFor(() => c.messages.find((m) => m.type === 'client.registered'));
+    c.ws.close();
+    controller.ws.close();
+    await waitFor(() => controller.closed);
+});
+
+test('§6.4c-2: 111·121로 가는 바이너리도 from이 달라도 끊지 않고 버린다, 중계 바이너리의 from 불일치는 그대로 1008', async () => {
+    const c = await registerAs(22);
+    c.ws.send(Buffer.from([111, 99, 1]), { binary: true });
+    c.ws.send(Buffer.from([121, 99, 1]), { binary: true });
+    await sleep(100);
+    assert.equal(c.closed, null);
+    assert.equal(c.messages.length, 0);
+    c.ws.send(Buffer.from([11, 99, 1]), { binary: true });
+    await waitFor(() => c.closed);
+    assert.deepEqual(c.closed, { code: 1008, reason: 'from_mismatch' });
+});
+
 test('§6.4c-2: 서버 시그니처로 가는 바이너리는 from이 달라도 끊지 않고 버린다', async () => {
     const c = await registerAs(22);
     c.ws.send(Buffer.from([0, 99, 1]), { binary: true });
