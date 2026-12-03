@@ -111,7 +111,9 @@
 | 5.5c-1 | 연결 번호는 시그니처와 관계없이 서버 전체에서 하나로 센다. 서버를 다시 시작하면 처음부터 센다. | 확정(승인) | `[vs-Client]`. 번호의 범위가 정해져 있지 않아 가장 단순한 쪽으로 |
 | 5.5d | 등록 인증은 하지 않는다. 등록 메시지는 `from`(시그니처)만 담고 `data`는 비어 있다. | 확정 | `[vs-Message-Type]`, 사용자 답변(집 기기만 씀) |
 | 5.5e | 등록하지 않은 클라이언트가 보낸 메시지는 전달하지 않고 에러(401)를 돌려준다. | 확정 | `[vs-Message-Signature]`, `[vs-Message-Relay]` |
+| 5.5e-1 | 등록 전에 바이너리가 오면 §6.12b대로 에러 없이 버리되, 연결마다 첫 1번만 서버 로그 `CLIENT_BINARY_BEFORE_REGISTER`(warn, §6.13)를 남긴다. 그 연결의 이후 바이너리는 로그 없이 버린다. | 확정(승인) | `[vs-Message-Error]`. 옛 클라이언트의 바이너리 등록(`[0,1,x]`)을 진단하려고. 초당 수십 번 오므로 연결당 1번(사용자 결정 2026-12-03, 이슈 #5) |
 | 5.5f | 표에 없는 시그니처로 등록하면 거부하고 에러(404)를 돌려준다. | 확정 | `[vs-Message-Error]` |
+| 5.5f-1 | 서버 시그니처(0·101·111·121)로 등록해도 §5.5f와 같이 404로 거부한다(연결 유지). 이 값들은 서버 내부 요소라 클라이언트가 쓸 수 없다. | 확정(승인) | `[vs-Message-Signature]`. 기존 동작을 명세에 적음(이슈 #5) |
 | 5.6 | 연결 체크는 WebSocket ping/pong으로 한다. 서버가 ping을 보내고 클라이언트 라이브러리가 자동으로 pong을 돌려준다. 클라이언트가 따로 ping을 보낼지는 각 클라이언트가 정한다. | 확정 | `[vs-Client-Ping]` |
 | 5.6a | ping 간격: 기본 30초 | 확정 | `[vs-Client-Ping]` |
 | 5.6b | pong 응답 유효 시간을 넘기면 상태를 "연결 지연"으로 바꾼다. pong을 받은 시각을 기록한다(나중에 표시). | 확정 | `[vs-Client-Ping]` |
@@ -120,6 +122,7 @@
 | 5.7 | 클라이언트 연결 상태: `Connecting`(연결 시도 중) / `Connected`(연결됨) / `Delay`(지연됨) / `Disconnect`(연결 해제) | 확정 | `[vs-Client-Status]` |
 | 5.7a | 서버 쪽에서 `Connecting`은 접속 후 등록 전, `Connected`는 등록 완료 후, `Delay`는 다음 ping까지 pong이 없음(§5.6d), `Disconnect`는 해제 처리 중(배열에서 빠지기 직전)으로 본다. pong이 다시 제때 오면 `Delay` → `Connected`. | 확정(승인) | `[vs-Client-Status]`. 상태 이름만 있고 전이가 없어 §5.6b·5.6c와 맞춤 |
 | 5.8 | 접속 후 30초 안에 등록 메시지를 받지 못하면 연결을 끊는다(종료 코드 1008). | 확정 | `[vs-Client]`, `[vs-Message-Error]` |
+| 5.8a | 테스트용 옵션: 서버 시작 함수는 `SocketServer(port, options)`로 등록 제한 시간(§5.8), ping 간격(§5.6a), 미응답 허용 횟수(§5.6c)를 받는다. 넘기지 않으면 명세 값 그대로다. config에는 노출하지 않는다. 포트 0을 넘기면 OS가 빈 포트를 고르고, 서버가 실제로 연 포트를 돌려준다. config `SocketPort` 검사(1∼65535)는 그대로라 운영에서는 0을 쓸 수 없다. | 확정(승인) | AI 발견. 타이머 테스트가 실제 시간(약 190초)을 기다리지 않고, 테스트를 병렬로 돌려도 포트가 겹치지 않게(이슈 #6) |
 
 
 ### 5.9 컨트롤러(41) (2026-11-27)
@@ -207,6 +210,7 @@
 | `CLIENT_CONNECTED` | info | 접속(등록 전) |
 | `CLIENT_REGISTERED` | info | 등록 완료 |
 | `CLIENT_REREGISTER_IGNORED` | warn | 이미 등록한 연결의 재등록 |
+| `CLIENT_BINARY_BEFORE_REGISTER` | warn | 등록 전에 바이너리가 와서 버림(연결당 1번, §5.5e-1) |
 | `CLIENT_REGISTER_TIMEOUT` | warn | 30초 안에 등록 안 해 종료 |
 | `CLIENT_DELAY` | warn | 다음 ping까지 pong 없음 |
 | `CLIENT_DELAY_RESOLVED` | info | 지연 해소 |
