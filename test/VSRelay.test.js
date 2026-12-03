@@ -355,14 +355,14 @@ test('§6.13.8: 같은 클라이언트·같은 코드의 CLIENT_ERROR_SENT는 10
     await closeClient(c);
 });
 
-test('§2.6b·§2.6c: server.shutdown은 41이 아니면 403(연결 유지), 41이 from을 다르게 보내도 403, 등록 전은 401', async () => {
+test('§2.6b·§2.6c: server.shutdown은 41이 아니면 403(연결 유지), 41이 from을 다르게 보내면 400(§6.4c-1), 등록 전은 401', async () => {
     const before = shutdownCount;
     send(shared.c11, { to: 0, from: 11, type: 'server.shutdown', data: '' });
     assert.deepEqual((await expectJson(shared.c11, notLog)).data, { code: 403, message: 'forbidden' });
     assert.equal(shared.c11.closed, null);
 
     send(shared.c41, { to: 0, from: 11, type: 'server.shutdown', data: '' });
-    assert.deepEqual((await expectJson(shared.c41, notLog)).data, { code: 403, message: 'forbidden' });
+    assert.deepEqual((await expectJson(shared.c41, notLog)).data, { code: 400, message: 'bad_request' });
 
     const c = await connect();
     send(c, { to: 0, from: 41, type: 'server.shutdown', data: '' });

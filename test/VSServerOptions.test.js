@@ -98,3 +98,39 @@ test('§5.5f-1: 서버 시그니처(0·101·111·121)로 등록하면 404', asyn
         c.ws.close();
     }
 });
+
+async function registerAs(signature) {
+    const c = await connect();
+    c.ws.send(JSON.stringify({ to: 0, from: signature, type: 'client.register', data: '' }));
+    await waitFor(() => c.messages.find((m) => m.type === 'client.registered'));
+    c.messages.length = 0;
+    return c;
+}
+
+test('§6.4c-1: 서버 시그니처로 가는 JSON도 from이 다르면 처리하지 않고 400', async () => {
+    const c = await registerAs(22);
+    // 41 전용 명령을 from만 41로 속여 보내도 403이 아니라 400이고 서버는 꺼지지 않는다
+    c.ws.send(JSON.stringify({ to: 0, from: 41, type: 'server.shutdown', data: '' }));
+    let msg = await waitFor(() => c.messages[0]);
+    assert.equal(msg.data.code, 400);
+    c.messages.length = 0;
+    c.ws.send(JSON.stringify({ to: 101, from: 23, type: 'x', data: '' }));
+    msg = await waitFor(() => c.messages[0]);
+    assert.equal(msg.data.code, 400);
+    c.messages.length = 0;
+    // from이 맞으면 예전처럼 501
+    c.ws.send(JSON.stringify({ to: 101, from: 22, type: 'x', data: '' }));
+    msg = await waitFor(() => c.messages[0]);
+    assert.equal(msg.data.code, 501);
+    c.ws.close();
+});
+
+test('§6.4c-2: 서버 시그니처로 가는 바이너리는 from이 달라도 끊지 않고 버린다', async () => {
+    const c = await registerAs(22);
+    c.ws.send(Buffer.from([0, 99, 1]), { binary: true });
+    c.ws.send(Buffer.from([101, 99, 1]), { binary: true });
+    await sleep(100);
+    assert.equal(c.closed, null);
+    assert.equal(c.messages.length, 0);
+    c.ws.close();
+});

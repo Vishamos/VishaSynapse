@@ -240,6 +240,11 @@ function HandleText(client, data) {
         SendError(client, ErrorCode.NOT_FOUND);
         return;
     }
+    // from이 등록 시그니처와 다르면 중계도 서버 명령 처리도 하지 않는다 (§6.4c, §6.4c-1)
+    if (message.from !== client.signature) {
+        SendError(client, ErrorCode.BAD_REQUEST);
+        return;
+    }
     if (message.to === Signature.SERVER && message.type === MessageType.SERVER_SHUTDOWN) {
         RequestShutdown(client, message);
         return;
@@ -255,11 +260,6 @@ function HandleText(client, data) {
     // 서버 시그니처: 모르는 type, 보류 요소(111·121), 받을 명령이 없는 치지직(101)은 501 (§6.12, §7.0, §7.1.6)
     if (SERVER_SIGNATURES.has(message.to)) {
         SendError(client, ErrorCode.NOT_IMPLEMENTED);
-        return;
-    }
-    // 중계하는 JSON의 from이 등록 시그니처와 다르면 전달하지 않는다 (§6.4c)
-    if (message.from !== client.signature) {
-        SendError(client, ErrorCode.BAD_REQUEST);
         return;
     }
     // 헤더만 확인하고 받은 그대로 전달한다 (§6.7). 받을 대상이 없으면 404 (§6.12d).
