@@ -8,6 +8,5 @@
 - P1 VishaSynapse-#17 qa 시나리오 `obs-input-1` 3·4 (키 누른 채 끊김, 컨트롤러 연결 상태. 1·2 사용자 확인, 5 qa 통과)
 
 ## 사용자 할 일
-- push(GitHub Desktop) → VishasController-#2에 정수 분·인증 URL 자동 재발급 댓글
 - 실행 PC가 정해지면: `synapse_app`@실행 PC 계정, `.env`(`ENV_SECRET_KEY` 같은 값)·`db-ca.pem` 복사, 실행 PC 브라우저로 치지직 재동의
 - 공개하지 않는 항목 2건: `.private/user_todo.md`
