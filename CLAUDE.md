@@ -27,7 +27,7 @@ Node.js(v26, CommonJS) 통합 중계 서버. 방송용 기기·프로그램을 W
 | `docs/tech_spec/` | 기술 명세(구현 기준)와 명세별 "구현 현황" |
 | `docs/ARCHITECTURE.md` | 모듈 구조 |
 | `docs/work/worklist.md` | 남은 작업과 현재 진행 |
-| `docs/work/plan_review.md` | 사용자 할 일 |
+| GitHub `사용자확인` 이슈 | 사용자 할 일(공개하면 안 되는 것은 `.private/user_todo.md`) |
 | `docs/tech_spec/00_tags.md` | 기획 태그와 작업 번호 영역 |
 | `docs/protocol/README.md` | 클라이언트용 통신 규칙(명세 02에서 옮김. 명세 02가 바뀌면 함께 고친다) |
 | `docs/qa/` | qa 사용자 시나리오 |
