@@ -2,7 +2,7 @@
 
 - 작성: 2026-11-27 (VishaSynapse-QA), 기준 커밋 0128466 / 갱신: 2026-11-30, 기준 커밋 aab5472 (Relay-10 반영)
 - 자동 테스트로 확인한 것: `test/` 11개 파일(104개), `node --test test/`. 아래는 `node VishaCore.js` 실제 실행·컨트롤러·치지직 실연동이 필요해 자동으로 못 한 것이다.
-- **상태: 1·2 제외, 3∼6 qa 실행 통과(2026-12-01), 7∼10 사용자 실행 대기.** 판정은 `logs/qa-scenario.log`(Relay-10, 0a32bc8)로 한다. 한 줄 형식은 `[HH:mm:ss.fff] <이벤트>`이고, 이벤트는 서버 로그 code의 소문자(예: `SERVER_STARTED` → `server_started`)와 종료 때의 `process_exit code=<n>`이다. message·주소·URL은 쓰지 않는다.
+- **상태: 종료(2026-12-10). 1·2 제외, 3∼6 qa 실행 통과(2026-12-01), 7∼10은 개별 실행 없이 송출 PC 실사용(약 1주, 이상 없음)으로 통과(사용자 판단, VishaSynapse-#16).** 판정은 `logs/qa-scenario.log`(Relay-10, 0a32bc8)로 한다. 한 줄 형식은 `[HH:mm:ss.fff] <이벤트>`이고, 이벤트는 서버 로그 code의 소문자(예: `SERVER_STARTED` → `server_started`)와 종료 때의 `process_exit code=<n>`이다. message·주소·URL은 쓰지 않는다.
 - "기대 로그 (순서대로)"는 그 줄들이 그 순서로 나오는지 본다. 사이에 다른 줄(`client_connected`, `db_connected` 등)이 끼어도 실패가 아니다.
 
 ## 실행 전 준비 (매 시나리오마다)
