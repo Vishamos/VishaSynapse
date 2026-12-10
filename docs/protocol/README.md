@@ -253,6 +253,20 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 - **`data` 구조와 보내는 시점은 컨트롤러 명세가 기준이다:** `Vishamos/VishasController:docs/tech_spec/08_screen_detect.md` §4.11·§5·§6 @f8543ae. 위 예는 참고용이다.
 - 11이 접속해 있지 않으면 서버가 404를 돌려준다(§6). 컨트롤러는 무시해도 된다.
 
+**화면 감지 결과를 키 입력으로 (등록 2026-12-10)**
+
+컨트롤러가 감지 결과를 §5e와 같은 `obs.input.key` 형식의 키 입력으로 Vishamos에게 보낸다. 일반 중계(§4.1)이며 서버는 `data`를 보지 않는다.
+
+| type | 방향 | 예 |
+|---|---|---|
+| `obs.input.key` | 41 → 11 | `{"to":11,"from":41,"type":"obs.input.key","data":{"state":"down","keycode":0,"rawcode":124}}` |
+
+- `data` 구조는 §5e와 같다. `rawcode`는 124∼135(F13∼F24), `keycode`는 늘 0이다.
+- §5e의 서버 동작(반복·늦은 누름 거르기, input-overlay가 끊기면 `up` 보내기)은 이 방향에 적용하지 않는다. Vishamos는 `from`(121·41)으로 출처를 구분할 수 있다.
+- 11이 접속해 있지 않으면 404(§6). 컨트롤러는 무시한다.
+- **보내는 시점은 컨트롤러 명세가 기준이다:** `Vishamos/VishasController:docs/tech_spec/08_screen_detect.md` §5.5∼§5.7·§6 @3ac812b.
+- `detect.state`는 새 방식이 배포될 때까지 유지한다(컨트롤러가 아직 사용).
+
 ---
 
 ## 6. 에러와 연결 종료
