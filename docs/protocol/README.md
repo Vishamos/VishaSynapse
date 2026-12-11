@@ -4,7 +4,7 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 
 - 노션 기획서(`[vs-Client-CommonConnect]`)가 이 문서를 링크로 가리킨다. 클라이언트 프로젝트는 이 문서를 기준으로 구현한다. 바뀌면 push해야 클라이언트 쪽에서 보인다.
 - 기준: 기술 명세 [`docs/tech_spec/02_relay_server.md`](../tech_spec/02_relay_server.md). 이 문서는 그중 클라이언트가 지킬 부분만 옮긴 것이다. 둘이 다르면 명세가 맞고, 이 문서를 고친다.
-- 갱신: 2026-12-01 (§5e 게임컴 입력 → Vishamos 추가. 서버 구현 전)
+- 갱신: 2026-12-11 (§5g 방송 정보 추가. 서버 구현 전)
 - 공개 저장소이므로 서버 주소·내부 IP는 적지 않는다. 각 앱의 설정에 둔다.
 
 ---
@@ -119,7 +119,7 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 
 > 기준: 명세 01 §5.5·§7, 명세 02 §7.1. 원본 필드는 첫 연동 때 실제 이벤트로 확인한다.
 
-컨트롤러가 할 일은 §1∼§3, §7과 같다: 접속 → `{"to":0,"from":41,"type":"client.register","data":""}`로 등록 → pong 자동 응답 → 끊기면 다시 접속·등록. 컨트롤러가 서버로 보내는 명령은 `server.shutdown`(§10)뿐이다. 기기와 주고받는 메시지는 §5b.
+컨트롤러가 할 일은 §1∼§3, §7과 같다: 접속 → `{"to":0,"from":41,"type":"client.register","data":""}`로 등록 → pong 자동 응답 → 끊기면 다시 접속·등록. 컨트롤러가 서버로 보내는 명령은 §5g(방송 정보)와 §10(종료·설정)에 있다. 기기와 주고받는 메시지는 §5b.
 
 | type | 언제 | 형식 |
 |---|---|---|
@@ -266,6 +266,45 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 - 11이 접속해 있지 않으면 404(§6). 컨트롤러는 무시한다.
 - **보내는 시점은 컨트롤러 명세가 기준이다:** `Vishamos/VishasController:docs/tech_spec/08_screen_detect.md` §5.5∼§5.7·§6 @3ac812b.
 - `detect.state`는 새 방식이 배포될 때까지 유지한다(컨트롤러가 아직 사용).
+
+### 5g. 방송 정보 ↔ 컨트롤러 (확정 2026-12-11, 서버 구현 전)
+
+> 기준: 명세 01 §5.6. 지금은 치지직만 다룬다. 유튜브는 나중에 `youtube` 키로 더한다. **`youtube` 키가 없으면 "연동 안 됨"이다.**
+
+| type | 방향 | 언제 |
+|---|---|---|
+| `broadcast.status` | 서버 → 41 | 41 등록 뒤 첫 조회가 끝나면 한 번, 그 뒤 값이 바뀔 때마다. 늘 전체 값 |
+| `broadcast.category.search` | 41 → 서버 | 카테고리 검색 |
+| `broadcast.category.result` | 서버 → 41 | 검색의 답 |
+| `broadcast.apply` | 41 → 서버 | 제목·카테고리 변경 |
+| `broadcast.apply.result` | 서버 → 41 | 변경의 답 |
+
+```json
+{"to":41,"from":0,"type":"broadcast.status","data":{"chzzk":{"state":"live","viewers":128,"title":"…","category":{"type":"GAME","id":"…","name":"…"}}}}
+
+{"to":0,"from":41,"type":"broadcast.category.search","data":{"requestId":"r1","query":"elden"}}
+{"to":41,"from":0,"type":"broadcast.category.result","data":{"requestId":"r1","items":[{"type":"GAME","id":"…","name":"…"}]}}
+{"to":41,"from":0,"type":"broadcast.category.result","data":{"requestId":"r1","items":[],"error":"timeout"}}
+
+{"to":0,"from":41,"type":"broadcast.apply","data":{"requestId":"r2","title":"…","category":{"type":"GAME","id":"…"}}}
+{"to":41,"from":0,"type":"broadcast.apply.result","data":{"requestId":"r2","chzzk":{"result":"ok"}}}
+{"to":41,"from":0,"type":"broadcast.apply.result","data":{"requestId":"r2","chzzk":{"result":"failed","code":"http_403"}}}
+```
+
+`broadcast.status`의 `chzzk`
+
+| 키 | 내용 |
+|---|---|
+| `state` | `live` / `off` / `unknown`(조회 실패) |
+| `viewers` | 0 이상의 정수. `live`일 때만 있다 |
+| `title` | 현재 제목. 모르면 키가 없다 |
+| `category` | `{type, id, name}`. 카테고리가 없으면 `null`, 모르면 키가 없다 |
+
+- `requestId`는 비어 있지 않은 문자열이다(아니면 400). 답에 그대로 돌려준다.
+- `broadcast.apply`: `title`·`category`가 없으면 그대로 둔다. `category: null`은 지우기다. `category.type`은 `GAME`·`SPORTS`·`ETC`다. 바뀐 값은 `broadcast.status`로 다시 온다.
+- 검색 결과는 최대 20개다.
+- 실패 코드(`error`, `code`): `timeout`, `http_<상태>`, `request_failed`, `chzzk_unavailable`(치지직 연동 안 됨), `empty_query`(검색), `empty_title`·`invalid_request`(적용). `http_403`은 치지직 권한이 없는 것이므로 다시 인증해야 한다.
+- 41이 아닌 클라이언트가 보내면 403이다.
 
 ---
 
