@@ -6,7 +6,8 @@ const defaultData = {
     Chzzk:{
         ClientId: '',
         CallbackPort: 4100,
-        RedirectUri: 'http://localhost:4100/chzzk/callback'
+        RedirectUri: 'http://localhost:4100/chzzk/callback',
+        ChannelId: '' // 명세 01 §4, §5.6.3
     },
     ObsInput: { Host: '', Port: 16899, Source: '', MouseMoveFps: 30 }, // 명세 02 §7.4.3
     SocketPort: 4000,

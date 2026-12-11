@@ -8,6 +8,7 @@ const SecretStore = require('./Secret/SecretStore');
 const ChzzkStatus = require('./Chzzk/ChzzkStatus');
 const { CreateAuth } = require('./Chzzk/ChzzkAuth');
 const { CreateSession } = require('./Chzzk/ChzzkSession');
+const { CreateBroadcast } = require('./Chzzk/ChzzkBroadcast');
 const ObsInput = require('./ObsInput/ObsInput');
 const { CreateRelay } = require('./ObsInput/ObsInputRelay');
 
@@ -36,6 +37,7 @@ const TOKEN_SAVE_WAIT_MS = 5 * 1000; // 명세 02 §2.6d ②
 let chzzkAuth = null;
 let chzzkSession = null;
 let obsRelay = null;
+let broadcast = null;
 let shuttingDown = false;
 
 // 치지직을 쓰지 않으면 상태는 disabled 그대로 두고 이유만 남긴다 (명세 01 §5.5)
@@ -99,6 +101,7 @@ async function StartChzzk(config, dbOk) {
     });
     chzzkAuth = auth;
     chzzkSession = session;
+    broadcast.SetOfficial({ auth, clientId: chzzk.ClientId, clientSecret });
 
     let hasToken;
     try {
@@ -135,6 +138,7 @@ async function Shutdown() {
     // ④ 치지직 세션·콜백 서버·DB 풀 닫기
     ObsInput.Stop();
     if (obsRelay) obsRelay.Stop();
+    if (broadcast) broadcast.Dispose();
     if (chzzkSession) chzzkSession.Stop();
     if (chzzkAuth) chzzkAuth.Stop();
     try {
@@ -163,6 +167,10 @@ async function Shutdown() {
     // DB 연결이 실패해도 서버는 계속 동작한다 (§2.5). 치지직만 건너뛴다 (§2.5a)
     const dbOk = await testConnection();
     ChzzkStatus.Init();
+    // 방송 정보는 치지직 연동과 별개로 시작한다. 공식 API는 연동이 시작된 뒤 SetOfficial로 붙는다 (명세 01 §5.6)
+    const channelId = serverData.Chzzk && typeof serverData.Chzzk.ChannelId === 'string' ? serverData.Chzzk.ChannelId.trim() : '';
+    broadcast = CreateBroadcast({ channelId });
+    broadcast.Init();
     ObsInput.Init();
     try {
         await SocketServer(serverData.SocketPort);

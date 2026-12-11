@@ -221,6 +221,21 @@ function SetConfig(client, message) {
     SendConfig(client);
 }
 
+// 방송 정보 요청(41 전용). 41이 아니면 403, requestId가 비었거나 문자열이 아니면 400 (명세 01 §5.6.20, §5.6.22)
+function HandleBroadcastRequest(client, message) {
+    if (!IsController(client, message)) {
+        SendError(client, ErrorCode.FORBIDDEN);
+        return;
+    }
+    const data = message.data;
+    if (data === null || typeof data !== 'object' || Array.isArray(data)
+        || typeof data.requestId !== 'string' || data.requestId === '') {
+        SendError(client, ErrorCode.BAD_REQUEST);
+        return;
+    }
+    serverEvents.emit('broadcastRequest', message.type, data);
+}
+
 function HandleText(client, data) {
     const text = data.toString('utf8');
     const message = ParseJson(text);
@@ -255,6 +270,11 @@ function HandleText(client, data) {
     }
     if (message.to === Signature.SERVER && message.type === MessageType.CONFIG_SET) {
         SetConfig(client, message);
+        return;
+    }
+    if (message.to === Signature.SERVER
+        && (message.type === MessageType.BROADCAST_CATEGORY_SEARCH || message.type === MessageType.BROADCAST_APPLY)) {
+        HandleBroadcastRequest(client, message);
         return;
     }
     // 서버 시그니처: 모르는 type, 보류 요소(111·121), 받을 명령이 없는 치지직(101)은 501 (§6.12, §7.0, §7.1.6)

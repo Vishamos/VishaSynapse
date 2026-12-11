@@ -1,6 +1,6 @@
 const WebSocket = require('ws');
 const { Signature, CloseCode, ClientStatus, ClientState, DisconnectReason } = require('./VSServerCommand');
-const { connections, RemoveClient } = require('./VSServerData');
+const { connections, serverEvents, RemoveClient } = require('./VSServerData');
 const { HandleMessage, ClientLabel, NotifyClientStatus, OnControllerLost, CancelControllerTimer } = require('./VSHandler');
 const { Log, LogCode } = require('./VSLog');
 
@@ -149,6 +149,7 @@ const SocketServer = (port, options) => new Promise((resolve, reject) => {
             }
             Log.Info(LogCode.CLIENT_DISCONNECTED, `${ClientLabel(client)} 연결 종료 (${code}). 남은 연결: ${connections.size}`);
             // 등록된 41만 signature가 41이다 (403·409로 거부된 연결은 null). 41은 하나뿐이다 (§5.9.1, §5.9.4)
+            if (client.signature === Signature.CONTROLLER) serverEvents.emit('controllerLost'); // 방송 정보 조회 중단 (명세 01 §5.6.4)
             if (!stopping && client.signature === Signature.CONTROLLER) OnControllerLost();
         });
     });

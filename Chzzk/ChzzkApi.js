@@ -14,7 +14,7 @@ function apiError(code, extra = {}) {
 
 // 성공 응답 { code: 200, message: null, content } 에서 content만 돌려준다.
 // 실패 시 status(HTTP 상태), apiMessage(INVALID_CLIENT 같은 코드형 메시지)만 담은 Error로 reject한다.
-function request(method, path, { headers = {}, body } = {}) {
+function request(method, path, { headers = {}, body, timeoutMs = TIMEOUT_MS } = {}) {
     return new Promise((resolve, reject) => {
         const payload = body === undefined ? null : JSON.stringify(body);
         const reqHeaders = { 'Content-Type': 'application/json', ...headers };
@@ -43,7 +43,7 @@ function request(method, path, { headers = {}, body } = {}) {
                 reject(apiError('CHZZK_API_ERROR', { status: res.statusCode, apiMessage }));
             });
         });
-        req.setTimeout(TIMEOUT_MS, () => req.destroy(apiError('CHZZK_TIMEOUT')));
+        req.setTimeout(timeoutMs, () => req.destroy(apiError('CHZZK_TIMEOUT')));
         req.on('error', (err) => {
             reject(err.code === 'CHZZK_TIMEOUT' ? err : apiError('CHZZK_REQUEST_FAILED', { cause: err.code }));
         });

@@ -11,6 +11,8 @@ for (const signature of CLIENT_SIGNATURES) {
 const connections = new Set();
 
 // 'registered'(client): client.registered를 보낸 직후 발생 (명세 01 §5.5, 치지직 상태 1회 전송에 쓴다)
+// 'controllerLost': 등록된 41의 연결이 닫힘 (방송 정보 조회를 멈춘다, 명세 01 §5.6.4)
+// 'broadcastRequest'(type, data): 41의 broadcast.category.search·broadcast.apply (검사 통과 후)
 // 'shutdown': 허용된 server.shutdown을 받았거나 컨트롤러 부재 자동 종료 시간이 지났을 때 발생
 //             (명세 02 §2.6b, §5.9.4, 진입점이 종료 순서를 실행한다)
 const serverEvents = new EventEmitter();

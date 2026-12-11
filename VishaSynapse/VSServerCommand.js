@@ -32,6 +32,12 @@ const MessageType = Object.freeze({
     // 치지직 → 컨트롤러(41) (명세 01 §7)
     CHZZK_CHAT: 'chzzk.chat',
     CHZZK_STATUS: 'chzzk.status',
+    // 방송 정보: 상태·카테고리 검색 답·적용 답은 서버 → 41, 검색·적용 요청은 41 → 서버 (명세 01 §5.6)
+    BROADCAST_STATUS: 'broadcast.status',
+    BROADCAST_CATEGORY_SEARCH: 'broadcast.category.search',
+    BROADCAST_CATEGORY_RESULT: 'broadcast.category.result',
+    BROADCAST_APPLY: 'broadcast.apply',
+    BROADCAST_APPLY_RESULT: 'broadcast.apply.result',
     // OBS 입력 → 컨트롤러(41) (명세 02 §7.4.6)
     OBS_INPUT_STATUS: 'obs.input.status',
     // 서버 → 컨트롤러(41) 클라이언트 연결 상태: 목록(41 등록 직후 한 번), 변경 (§5.10)
