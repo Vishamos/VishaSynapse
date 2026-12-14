@@ -3,7 +3,7 @@
 ## 현재 진행 (갱신: 2026-12-14)
 - 진행 중: 없음
 - 마지막 완료: 명세 03(유튜브 방송 정보) 승인, 통신 규칙 §5g에 youtube 추가
-- 대기: Chzzk-8 실연동은 컨트롤러 broadcast.* 지원 후(docs/qa/chzzk-broadcast-1.md)
+- 대기: push 후 #26에 2단계 통신 규칙(§5g youtube, 361ded6) 댓글. Chzzk-8 실연동은 컨트롤러 broadcast.* 지원 후(docs/qa/chzzk-broadcast-1.md)
 - 다음: YouTube-1 → 2 → 3 (Developer. YouTube-1은 비밀 값·외부 통신이라 커밋 전 security) → 명세 03 §7.1 유튜브 채팅 정하기 → Chzzk-9
 
 ## 영역
