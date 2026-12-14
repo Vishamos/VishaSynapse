@@ -7,6 +7,7 @@ const { Log, LogCode } = require('../VishaSynapse/VSLog');
 
 // 방송 정보: 상태·시청자 수·제목·카테고리 조회, 카테고리 검색, 제목·카테고리 적용 (명세 01 §5.6, 명세 02 §7.1.5)
 // 토큰·채널 ID·제목·검색어·응답 본문은 로그에 쓰지 않는다. 실패 코드만 쓴다 (§5.6.25).
+// 유튜브(YouTubeBroadcast) 결과도 여기서 합쳐 broadcast.*로 보낸다 (명세 03 §1.5).
 const SETTING_PATH = '/open/v1/lives/setting';
 const SEARCH_PATH = '/open/v1/categories/search';
 const SEARCH_SIZE = 20;
@@ -112,6 +113,7 @@ function CreateBroadcast({
     viewersIntervalMs = VIEWERS_INTERVAL_MS,
     settingIntervalMs = SETTING_INTERVAL_MS,
     requestTimeoutMs = REQUEST_TIMEOUT_MS,
+    youtube = null,            // YouTubeBroadcast. 유튜브 연동이 꺼져 있으면(ClientId 없음) null (명세 03 §4.5)
 }) {
     let official = null;       // { auth, clientId, clientSecret }: 치지직 연동이 시작되면 채운다
     let runId = 0;             // 41이 등록·해제될 때마다 바뀐다. 이전 실행의 늦은 결과를 무시하는 데 쓴다
@@ -165,7 +167,8 @@ function CreateBroadcast({
         if (live.state === 'live') chzzk.viewers = live.viewers;
         if (setting.title !== undefined) chzzk.title = setting.title;
         if (setting.category !== undefined) chzzk.category = setting.category;
-        return { chzzk };
+        if (!youtube) return { chzzk };
+        return { chzzk, youtube: youtube.GetStatus() };
     }
 
     // 값이 바뀌었을 때만 전체 값을 보낸다 (§5.6.10)
@@ -223,7 +226,12 @@ function CreateBroadcast({
         settingTimer = setInterval(() => Tick(PollSetting, id), settingIntervalMs);
         viewersTimer.unref();
         settingTimer.unref();
-        Promise.all([PollViewers(id), PollSetting(id)]).then(() => {
+        const firstPolls = [PollViewers(id), PollSetting(id)];
+        // 치지직·유튜브 첫 조회가 모두 끝난 뒤 한 번 보낸다 (명세 03 §4.7)
+        if (youtube) firstPolls.push(youtube.Start(() => {
+            if (id === runId && ready) Publish();
+        }));
+        Promise.all(firstPolls).then(() => {
             if (id !== runId) return;
             ready = true;
             Publish();
@@ -237,6 +245,7 @@ function CreateBroadcast({
         viewersTimer = null;
         settingTimer = null;
         ready = false;
+        if (youtube) youtube.Stop();
     }
 
     function Reply(type, data) {

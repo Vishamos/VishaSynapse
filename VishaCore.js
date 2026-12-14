@@ -12,6 +12,8 @@ const { CreateBroadcast } = require('./Chzzk/ChzzkBroadcast');
 const ObsInput = require('./ObsInput/ObsInput');
 const { CreateRelay } = require('./ObsInput/ObsInputRelay');
 const YouTubeAuth = require('./YouTube/YouTubeAuth');
+const YouTubeApi = require('./YouTube/YouTubeApi');
+const { CreateYouTubeBroadcast } = require('./YouTube/YouTubeBroadcast');
 
 const CLIENT_SECRET_NAME = 'chzzk_client_secret';
 const YOUTUBE_CLIENT_SECRET_NAME = 'youtube_client_secret'; // 명세 03 §2.3
@@ -41,6 +43,7 @@ let chzzkSession = null;
 let youtubeAuth = null;
 let obsRelay = null;
 let broadcast = null;
+let youtubeBroadcast = null;
 let shuttingDown = false;
 
 // 치지직을 쓰지 않으면 상태는 disabled 그대로 두고 이유만 남긴다 (명세 01 §5.5)
@@ -166,6 +169,8 @@ async function StartYouTube(config, dbOk) {
         SkipYouTube(`토큰 읽기 실패: ${err.code || err.name}`);
         return;
     }
+    // 토큰이 없어도 붙인다. 인증 전 조회는 youtube_unavailable → unknown (명세 03 §4.6)
+    if (youtubeBroadcast) youtubeBroadcast.SetClient(YouTubeApi.CreateClient({ auth }));
     if (!hasToken) auth.StartAuthFlow();
 }
 
@@ -223,7 +228,10 @@ async function Shutdown() {
     ChzzkStatus.Init();
     // 방송 정보는 치지직 연동과 별개로 시작한다. 공식 API는 연동이 시작된 뒤 SetOfficial로 붙는다 (명세 01 §5.6)
     const channelId = serverData.Chzzk && typeof serverData.Chzzk.ChannelId === 'string' ? serverData.Chzzk.ChannelId.trim() : '';
-    broadcast = CreateBroadcast({ channelId });
+    // 유튜브 ClientId가 없으면 broadcast.*에 youtube 키를 넣지 않는다 (명세 03 §4.5)
+    const youtubeClientId = serverData.YouTube && serverData.YouTube.ClientId;
+    if (typeof youtubeClientId === 'string' && youtubeClientId !== '') youtubeBroadcast = CreateYouTubeBroadcast();
+    broadcast = CreateBroadcast({ channelId, youtube: youtubeBroadcast });
     broadcast.Init();
     ObsInput.Init();
     try {
