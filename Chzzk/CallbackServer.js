@@ -18,22 +18,34 @@ const CHZZK_LOG = { name: '치지직', ready: LogCode.CHZZK_CALLBACK_READY, fail
 
 function StartCallbackServer({ host, port, path, onCallback, log = CHZZK_LOG }) {
     const server = http.createServer(async (req, res) => {
-        const url = new URL(req.url, 'http://localhost');
-        if (req.method !== 'GET' || url.pathname !== path) {
-            Reply(res, 404, 'Not Found');
-            return;
-        }
-        let ok = false;
         try {
-            ok = await onCallback({
-                code: url.searchParams.get('code'),
-                state: url.searchParams.get('state'),
-                error: url.searchParams.get('error'),
-            });
+            // 비정상 요청 대상(예: `//`)은 URL 해석이 실패할 수 있어 404로 답한다.
+            let url;
+            try {
+                url = new URL(req.url, 'http://localhost');
+            } catch {
+                Reply(res, 404, 'Not Found');
+                return;
+            }
+            if (req.method !== 'GET' || url.pathname !== path) {
+                Reply(res, 404, 'Not Found');
+                return;
+            }
+            let ok = false;
+            try {
+                ok = await onCallback({
+                    code: url.searchParams.get('code'),
+                    state: url.searchParams.get('state'),
+                    error: url.searchParams.get('error'),
+                });
+            } catch (err) {
+                Log.Error(log.failed, `${log.name} 콜백 처리 오류: ${err.code || err.name}`);
+            }
+            Reply(res, ok ? 200 : 400, ok ? TEXT_SUCCESS : TEXT_FAILURE);
         } catch (err) {
-            Log.Error(log.failed, `${log.name} 콜백 처리 오류: ${err.code || err.name}`);
+            // 응답 중 예외가 핸들러 밖으로 새지 않게 한다. 요청 내용은 로그에 쓰지 않는다.
+            Log.Error(log.failed, `${log.name} 콜백 요청 처리 오류: ${err.code || err.name}`);
         }
-        Reply(res, ok ? 200 : 400, ok ? TEXT_SUCCESS : TEXT_FAILURE);
     });
     server.on('error', (err) => {
         Log.Error(log.failed, `${log.name} 콜백 서버 오류: ${err.code || err.name}`);
