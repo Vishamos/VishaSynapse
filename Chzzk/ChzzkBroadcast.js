@@ -209,8 +209,12 @@ function CreateBroadcast({
     }
 
     async function Tick(poll, id) {
-        await poll(id);
-        if (id === runId && ready) Publish();
+        try {
+            await poll(id);
+            if (id === runId && ready) Publish();
+        } catch (err) {
+            LogUnexpected('주기 조회', err);
+        }
     }
 
     // 41이 등록되면 시작한다. 지난 접속 때의 값은 버리고, 첫 조회가 끝나면 한 번 보낸다 (§5.6.4, §5.6.10)
@@ -235,7 +239,14 @@ function CreateBroadcast({
             if (id !== runId) return;
             ready = true;
             Publish();
+        }).catch((err) => {
+            LogUnexpected('첫 조회 후 전송', err);
         });
+    }
+
+    // 전송·후처리에서 예상 못 한 예외가 나도 unhandled rejection으로 프로세스가 죽지 않게 코드만 남긴다
+    function LogUnexpected(what, err) {
+        Log.Warn(LogCode.CHZZK_LIVE_FAILED, `${what} 오류: ${err.code || err.name}`);
     }
 
     function Stop() {
@@ -319,8 +330,8 @@ function CreateBroadcast({
 
     // VSHandler가 41의 요청을 검사한 뒤 'broadcastRequest'로 넘긴다
     function OnRequest(type, data) {
-        if (type === MessageType.BROADCAST_CATEGORY_SEARCH) return Search(data);
-        if (type === MessageType.BROADCAST_APPLY) return Apply(data);
+        if (type === MessageType.BROADCAST_CATEGORY_SEARCH) return Search(data).catch((err) => LogUnexpected('카테고리 검색 응답', err));
+        if (type === MessageType.BROADCAST_APPLY) return Apply(data).catch((err) => LogUnexpected('방송 설정 적용 응답', err));
         return undefined;
     }
 
