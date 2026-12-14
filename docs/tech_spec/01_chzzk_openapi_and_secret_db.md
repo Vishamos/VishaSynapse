@@ -26,6 +26,8 @@
 | §5.6.14 | `Chzzk/ChzzkBroadcast.js:157` | 알려진 한계: 치지직이 disabled여도 카테고리 검색이 동작함(명세에 정하지 않음) | Chzzk-8 |
 | §2 `ChzzkApi` | `Chzzk/ChzzkApi.js:9,17`, `Chzzk/ChzzkLiveStatus.js:10,17` | 알려진 한계: codeError·https 요청부가 두 파일에 중복 | Chzzk-8 |
 | §5.6.1 | `Chzzk/ChzzkLiveStatus.js:27` | 알려진 한계: 본문 상한(256KB)을 바이트가 아니라 글자 수로 셈 | Chzzk-8 |
+| §5.2 콜백 | `Chzzk/CallbackServer.js` | 비정상 요청 대상(`//` 등) 404, 핸들러 예외 차단 a87d1a0 | Chzzk-10 |
+| §5.6 | `Chzzk/ChzzkBroadcast.js` Start·Tick·Search·Apply | 전송 예외가 unhandled rejection으로 새지 않게 catch(로그 `CHZZK_LIVE_FAILED`, 에러 코드만) 8eaab72 | Chzzk-11 |
 | §10 | CLAUDE.md·ARCHITECTURE.md 갱신 | 완료 2026-11-22 (`.env.example`은 만들지 않음, 사용자 결정) | Doc-1 |
 
 ## 1. 결정 사항 (2026-11-16)

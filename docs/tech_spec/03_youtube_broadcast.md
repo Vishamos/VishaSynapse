@@ -11,9 +11,11 @@
 ## 구현 현황
 | 항목 | 상태 | 커밋 |
 |---|---|---|
-| §2·§3 설정·비밀 값·OAuth PKCE 인증·토큰 갱신(YouTube-1). `tools/set-secret.js`의 `youtube_client_secret` 허용은 권한 규칙으로 developer가 커밋하지 못해 사용자 커밋 대기 | 구현 | 3555e9f |
+| §2·§3 설정·비밀 값·OAuth PKCE 인증·토큰 갱신(YouTube-1). `tools/set-secret.js`의 `youtube_client_secret` 허용은 권한 규칙으로 사용자가 커밋(056b54c) | 구현 | 3555e9f, 056b54c |
 | §4 상태 조회와 `broadcast.status` 통합(YouTube-2). 합치는 곳은 `Chzzk/ChzzkBroadcast.js`(`youtube` 인자) | 구현 | 1a96de6 |
 | §5 제목 적용과 pending 보관(YouTube-3) | 구현 | 83f97b9 |
+| §5.10 유튜브 적용 전체 8초 제한(YouTube-4). 요청별 min(5초, 남은 시간) + 전체 타이머. 시간 초과 뒤 "방송 없음"이어도 pending에 보관하지 않음 | 구현 | df34349 |
+| 알려진 한계: 이미 보낸 PUT은 8초 초과로 `timeout`을 답한 뒤에도 적용될 수 있음(다음 30초 조회의 `broadcast.status` 제목으로 바로잡힘) — `YouTube/YouTubeBroadcast.js:196` | 한계 | df34349 |
 | 명세에 없던 결정: `youtube` 키는 `ClientId`만 보고 넣음(Secret 없음·DB 실패면 `unknown`, 적용은 `youtube_unavailable`). videos 조회 실패면 전체 `unknown`. `invalid_request`면 유튜브도 `failed invalid_request`. 새 적용 요청은 결과와 관계없이 이전 보관 제목을 지움. 공백뿐인 제목은 `empty_title`. 갱신 재연동은 `invalid_grant`만(그 밖 갱신 실패는 1분마다 재시도). 인증 URL은 콘솔에만(41로 `authUrl` 안 보냄) | 구현 | 83f97b9 |
 
 ## 1. 공통 원칙
