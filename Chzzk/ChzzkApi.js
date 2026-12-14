@@ -26,6 +26,12 @@ function request(method, path, { headers = {}, body, timeoutMs = TIMEOUT_MS } = 
             res.on('data', (chunk) => {
                 data += chunk;
             });
+            // 본문을 받는 도중 연결이 끊기면 'end'가 오지 않으므로 'close'에서 실패로 끝낸다.
+            // 'error'는 'close'에서 처리하므로 여기서는 리스너만 둔다(리스너가 없으면 프로세스가 죽는다).
+            res.on('error', () => {});
+            res.on('close', () => {
+                if (!res.complete) reject(apiError('CHZZK_REQUEST_FAILED', { cause: 'RESPONSE_ABORTED' }));
+            });
             res.on('end', () => {
                 let json = null;
                 try {

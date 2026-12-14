@@ -20,10 +20,20 @@ function FetchLiveStatus(channelId, timeoutMs) {
         const headers = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' };
         const req = https.request({ hostname: HOST, path, method: 'GET', headers }, (res) => {
             let data = '';
+            let failure = null;
             res.setEncoding('utf8');
             res.on('data', (chunk) => {
                 data += chunk;
-                if (data.length > MAX_BODY_BYTES) req.destroy(codeError('CHZZK_UNEXPECTED_RESPONSE'));
+                if (data.length > MAX_BODY_BYTES && !failure) {
+                    failure = codeError('CHZZK_UNEXPECTED_RESPONSE');
+                    req.destroy(failure);
+                }
+            });
+            // 본문을 받는 도중 연결이 끊기면 'end'가 오지 않으므로 'close'에서 실패로 끝낸다.
+            // 'error'는 'close'에서 처리하므로 여기서는 리스너만 둔다(리스너가 없으면 프로세스가 죽는다).
+            res.on('error', () => {});
+            res.on('close', () => {
+                if (!res.complete) reject(failure || codeError('CHZZK_REQUEST_FAILED', { cause: 'RESPONSE_ABORTED' }));
             });
             res.on('end', () => {
                 if (res.statusCode !== 200) {
