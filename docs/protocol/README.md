@@ -267,9 +267,9 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 - **보내는 시점은 컨트롤러 명세가 기준이다:** `Vishamos/VishasController:docs/tech_spec/08_screen_detect.md` §5.5∼§5.7·§6 @3ac812b.
 - `detect.state`는 새 방식이 배포될 때까지 유지한다(컨트롤러가 아직 사용).
 
-### 5g. 방송 정보 ↔ 컨트롤러 (확정 2026-12-11, 서버 구현됨·실연동 확인 전)
+### 5g. 방송 정보 ↔ 컨트롤러 (치지직 확정 2026-12-11·서버 구현됨, 유튜브 확정 2026-12-14·서버 구현 전)
 
-> 기준: 명세 01 §5.6. 지금은 치지직만 다룬다. 유튜브는 나중에 `youtube` 키로 더한다. **`youtube` 키가 없으면 "연동 안 됨"이다.**
+> 기준: 치지직은 명세 01 §5.6, 유튜브는 명세 03. 유튜브는 `youtube` 키로 온다. **`broadcast.status`에 `youtube` 키가 없으면 "연동 안 됨"이다.**
 
 | type | 방향 | 언제 |
 |---|---|---|
@@ -280,14 +280,14 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 | `broadcast.apply.result` | 서버 → 41 | 변경의 답 |
 
 ```json
-{"to":41,"from":0,"type":"broadcast.status","data":{"chzzk":{"state":"live","viewers":128,"title":"…","category":{"type":"GAME","id":"…","name":"…"}}}}
+{"to":41,"from":0,"type":"broadcast.status","data":{"chzzk":{"state":"live","viewers":128,"title":"…","category":{"type":"GAME","id":"…","name":"…"}},"youtube":{"state":"live","viewers":12,"title":"…"}}}
 
 {"to":0,"from":41,"type":"broadcast.category.search","data":{"requestId":"r1","query":"elden"}}
 {"to":41,"from":0,"type":"broadcast.category.result","data":{"requestId":"r1","items":[{"type":"GAME","id":"…","name":"…"}]}}
 {"to":41,"from":0,"type":"broadcast.category.result","data":{"requestId":"r1","items":[],"error":"timeout"}}
 
 {"to":0,"from":41,"type":"broadcast.apply","data":{"requestId":"r2","title":"…","category":{"type":"GAME","id":"…"}}}
-{"to":41,"from":0,"type":"broadcast.apply.result","data":{"requestId":"r2","chzzk":{"result":"ok"}}}
+{"to":41,"from":0,"type":"broadcast.apply.result","data":{"requestId":"r2","chzzk":{"result":"ok"},"youtube":{"result":"pending"}}}
 {"to":41,"from":0,"type":"broadcast.apply.result","data":{"requestId":"r2","chzzk":{"result":"failed","code":"http_403"}}}
 ```
 
@@ -300,10 +300,22 @@ VishaSynapse(중계 서버)에 접속하는 클라이언트 앱(Vishamos, Face, 
 | `title` | 현재 제목. 모르면 키가 없다 |
 | `category` | `{type, id, name}`. 카테고리가 없으면 `null`, 모르면 키가 없다 |
 
+`broadcast.status`의 `youtube` (명세 03 §4)
+
+| 키 | 내용 |
+|---|---|
+| `state` | `live` / `off` / `unknown`(인증 전이거나 조회 실패) |
+| `viewers` | 0 이상의 정수. `live`일 때만 있다 |
+| `title` | 지금 방송 제목. `off`이거나 모르면 키가 없다 |
+
+카테고리는 없다. 값은 30초마다 갱신된다.
+
 - `requestId`는 비어 있지 않은 문자열이다(아니면 400). 답에 그대로 돌려준다.
 - `broadcast.apply`: `title`·`category`가 없으면 그대로 둔다. `category: null`은 지우기다. `category.type`은 `GAME`·`SPORTS`·`ETC`다. 바뀐 값은 `broadcast.status`로 다시 온다.
 - 검색 결과는 최대 20개다.
-- 실패 코드(`error`, `code`): `timeout`, `http_<상태>`, `request_failed`, `chzzk_unavailable`(치지직 연동 안 됨), `empty_query`(검색), `empty_title`·`invalid_request`(적용). `http_403`은 치지직 권한이 없는 것이므로 다시 인증해야 한다.
+- 유튜브에는 `title`만 적용한다(카테고리 없음). `broadcast.apply.result`에 `youtube` 키가 없으면 유튜브에는 바꾼 것이 없다(`title`이 없는 요청이거나 연동 안 됨).
+- 유튜브 `result`: `ok` / `failed`(+`code`) / `pending`. `pending`은 유튜브가 아직 방송 중이 아니어서 서버가 제목을 보관했다는 뜻이다. 방송이 시작되면 서버가 적용하고 `broadcast.status`로 알린다. 나중 적용이 오면 보관 제목을 바꾸고, 41이 끊기면 보관 제목은 버린다.
+- 실패 코드(`error`, `code`): `timeout`, `http_<상태>`, `request_failed`, `chzzk_unavailable`(치지직 연동 안 됨), `empty_query`(검색), `empty_title`·`invalid_request`(적용). 유튜브만: `youtube_unavailable`(인증 전), `title_too_long`(유튜브 제목은 100자까지. 치지직은 그대로 적용된다). 치지직의 `http_403`은 권한이 없는 것이므로 다시 인증해야 하고, 유튜브의 `http_403`은 하루 할당량 초과일 수도 있다.
 - 41이 아닌 클라이언트가 보내면 403이다.
 
 ---

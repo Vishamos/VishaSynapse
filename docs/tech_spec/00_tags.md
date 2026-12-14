@@ -13,6 +13,7 @@
 | DB (`DB`) | `[vs-DB]`, `-DB-Connect`, `-DB-Protocol`, `-DB-Ping`, `-DB-Status` | `-DB-Viewer` (명세 02 §7.2.3) |
 | 치지직 (`Chzzk`) | `[vs-Chzzk]` | |
 | OBS (`OBS`) | `[vs-OBS]` (조종은 보류), `-OBS-Input` (명세 02 §7.4) | |
+| 유튜브 (`YouTube`) | | `[vs-YouTube]` (기획 항목이 생기면. 명세 03은 VishaSynapse-#26 근거) |
 | Discord (`Discord`) | `[vs-Discord]` (보류) | |
 | 배포·상주 (`Deploy`) | | `[vs-Deploy]` |
 
