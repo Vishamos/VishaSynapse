@@ -13,7 +13,10 @@ function Reply(res, status, text) {
 
 // onCallback({ code, state, error }) → Promise<boolean>(성공 여부)
 // host·port·path는 config의 RedirectUri·CallbackPort에서 온다.
-function StartCallbackServer({ host, port, path, onCallback }) {
+// 유튜브 콜백(명세 03 §3.2)도 이 서버를 쓴다. 로그 이름과 코드만 바꿔 준다.
+const CHZZK_LOG = { name: '치지직', ready: LogCode.CHZZK_CALLBACK_READY, failed: LogCode.CHZZK_CALLBACK_FAILED };
+
+function StartCallbackServer({ host, port, path, onCallback, log = CHZZK_LOG }) {
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url, 'http://localhost');
         if (req.method !== 'GET' || url.pathname !== path) {
@@ -28,15 +31,15 @@ function StartCallbackServer({ host, port, path, onCallback }) {
                 error: url.searchParams.get('error'),
             });
         } catch (err) {
-            Log.Error(LogCode.CHZZK_CALLBACK_FAILED, `치지직 콜백 처리 오류: ${err.code || err.name}`);
+            Log.Error(log.failed, `${log.name} 콜백 처리 오류: ${err.code || err.name}`);
         }
         Reply(res, ok ? 200 : 400, ok ? TEXT_SUCCESS : TEXT_FAILURE);
     });
     server.on('error', (err) => {
-        Log.Error(LogCode.CHZZK_CALLBACK_FAILED, `치지직 콜백 서버 오류: ${err.code || err.name}`);
+        Log.Error(log.failed, `${log.name} 콜백 서버 오류: ${err.code || err.name}`);
     });
     server.on('listening', () => {
-        Log.Info(LogCode.CHZZK_CALLBACK_READY, `치지직 콜백 서버 대기: ${port}포트`);
+        Log.Info(log.ready, `${log.name} 콜백 서버 대기: ${port}포트`);
     });
     server.listen(port, host);
     return {

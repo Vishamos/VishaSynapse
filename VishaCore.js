@@ -11,8 +11,10 @@ const { CreateSession } = require('./Chzzk/ChzzkSession');
 const { CreateBroadcast } = require('./Chzzk/ChzzkBroadcast');
 const ObsInput = require('./ObsInput/ObsInput');
 const { CreateRelay } = require('./ObsInput/ObsInputRelay');
+const YouTubeAuth = require('./YouTube/YouTubeAuth');
 
 const CLIENT_SECRET_NAME = 'chzzk_client_secret';
+const YOUTUBE_CLIENT_SECRET_NAME = 'youtube_client_secret'; // 명세 03 §2.3
 
 // 프로세스 종료 코드 (명세 02 §2.6f). 1(예기치 못한 오류)은 Node 기본 동작에 맡긴다.
 const ExitCode = Object.freeze({
@@ -36,6 +38,7 @@ const TOKEN_SAVE_WAIT_MS = 5 * 1000; // 명세 02 §2.6d ②
 // 정상 종료 때 닫을 치지직 객체 (StartChzzk가 만든 뒤 채운다)
 let chzzkAuth = null;
 let chzzkSession = null;
+let youtubeAuth = null;
 let obsRelay = null;
 let broadcast = null;
 let shuttingDown = false;
@@ -117,6 +120,55 @@ async function StartChzzk(config, dbOk) {
     }
 }
 
+// 유튜브를 쓰지 않으면 연동 상태는 disabled로 두고 이유만 남긴다 (명세 03 §2.2, §6.3)
+function SkipYouTube(reason) {
+    YouTubeAuth.SetState(YouTubeAuth.YouTubeState.DISABLED, reason);
+}
+
+// 유튜브 인증 시작: 토큰이 없으면 OAuth(명세 03 §3.1), 있으면 연결됨. 중계 서버·치지직을 막지 않는다
+async function StartYouTube(config, dbOk) {
+    const youtube = config.YouTube || {};
+    if (typeof youtube.ClientId !== 'string' || youtube.ClientId === '') {
+        SkipYouTube('YouTube.ClientId 없음');
+        return;
+    }
+    if (!Number.isInteger(youtube.CallbackPort) || youtube.CallbackPort < 1 || youtube.CallbackPort > 65535) {
+        SkipYouTube('YouTube.CallbackPort 형식 오류');
+        return;
+    }
+    if (!dbOk) {
+        SkipYouTube('시작 시 DB 연결 실패 또는 TLS 미사용');
+        return;
+    }
+    let clientSecret;
+    try {
+        clientSecret = await SecretStore.get(YOUTUBE_CLIENT_SECRET_NAME);
+    } catch (err) {
+        SkipYouTube(`Client Secret 읽기 실패: ${err.code || err.name}`);
+        return;
+    }
+    if (!clientSecret) {
+        SkipYouTube('Client Secret 없음');
+        return;
+    }
+    const auth = YouTubeAuth.CreateAuth({
+        clientId: youtube.ClientId,
+        clientSecret,
+        callbackPort: youtube.CallbackPort,
+        secretStore: SecretStore,
+    });
+    youtubeAuth = auth;
+    let hasToken;
+    try {
+        hasToken = await auth.LoadToken();
+    } catch (err) {
+        youtubeAuth = null;
+        SkipYouTube(`토큰 읽기 실패: ${err.code || err.name}`);
+        return;
+    }
+    if (!hasToken) auth.StartAuthFlow();
+}
+
 // 정상 종료 (명세 02 §2.6d). server.shutdown과 Ctrl+C(SIGINT)가 같은 순서를 쓴다 (§2.6e)
 async function Shutdown() {
     if (shuttingDown) return;
@@ -125,12 +177,13 @@ async function Shutdown() {
     // ① 새 접속 받지 않음
     StopAccepting();
     // ② 진행 중인 토큰 저장을 최대 5초 기다림
-    if (chzzkAuth) {
+    const pendingAuths = [chzzkAuth, youtubeAuth].filter(Boolean);
+    if (pendingAuths.length > 0) {
         let timer = null;
         const timeout = new Promise((resolve) => {
             timer = setTimeout(resolve, TOKEN_SAVE_WAIT_MS);
         });
-        await Promise.race([chzzkAuth.WaitPending(), timeout]);
+        await Promise.race([Promise.all(pendingAuths.map((auth) => auth.WaitPending())), timeout]);
         clearTimeout(timer);
     }
     // ③ 모든 클라이언트를 1001로 끊음
@@ -141,6 +194,7 @@ async function Shutdown() {
     if (broadcast) broadcast.Dispose();
     if (chzzkSession) chzzkSession.Stop();
     if (chzzkAuth) chzzkAuth.Stop();
+    if (youtubeAuth) youtubeAuth.Stop();
     try {
         await closePool();
     } catch {
@@ -200,5 +254,10 @@ async function Shutdown() {
         await StartChzzk(serverData, dbOk);
     } catch (err) {
         SkipChzzk(`시작 오류: ${err.code || err.name}`);
+    }
+    try {
+        await StartYouTube(serverData, dbOk);
+    } catch (err) {
+        SkipYouTube(`시작 오류: ${err.code || err.name}`);
     }
 })();

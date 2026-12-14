@@ -9,6 +9,8 @@ const defaultData = {
         RedirectUri: 'http://localhost:4100/chzzk/callback',
         ChannelId: '' // 명세 01 §4, §5.6.3
     },
+    YouTube: { ClientId: '', CallbackPort: 4101 }, // 명세 03 §2.2
+
     ObsInput: { Host: '', Port: 16899, Source: '', MouseMoveFps: 30 }, // 명세 02 §7.4.3
     SocketPort: 4000,
     ControllerShutdownMinutes: 10, // 명세 02 §5.9.5
