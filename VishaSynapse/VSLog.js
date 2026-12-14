@@ -57,6 +57,7 @@ const LogCode = Object.freeze(Object.fromEntries([
     'YOUTUBE_TOKEN_INVALID',
     'YOUTUBE_LIVE_STATUS',
     'YOUTUBE_LIVE_FAILED',
+    'YOUTUBE_LIVE_REQUEST_FAILED',
     'OBS_INPUT_STATUS',
     'OBS_INPUT_COUNT',
 ].map((code) => [code, code])));

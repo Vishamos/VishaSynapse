@@ -276,10 +276,7 @@ function CreateBroadcast({
     }
 
     // 제목·카테고리 적용 (§5.6.17∼5.6.20)
-    async function Apply(data) {
-        const id = runId;
-        const reply = (chzzk) => Reply(MessageType.BROADCAST_APPLY_RESULT, { requestId: data.requestId, chzzk });
-        const built = BuildApplyBody(data);
+    async function ApplyChzzk(built) {
         let error = built.error || null;
         if (!error) {
             try {
@@ -290,12 +287,34 @@ function CreateBroadcast({
         }
         if (error) {
             Log.Warn(LogCode.CHZZK_LIVE_REQUEST_FAILED, `방송 설정 적용 실패: ${error}`);
-            reply({ result: 'failed', code: error });
-            return;
+            return { result: 'failed', code: error };
         }
-        reply({ result: 'ok' });
-        // 성공 뒤 다시 읽고 바뀌었으면 broadcast.status를 보낸다 (§5.6.19)
-        await Tick(PollSetting, id);
+        return { result: 'ok' };
+    }
+
+    // 유튜브에는 title만 적용한다. title이 없거나 연동이 꺼져 있으면 답에서 youtube 키를 뺀다 (명세 03 §5.1, §5.2)
+    async function ApplyYouTube(built, data) {
+        if (!youtube || data.title === undefined) return undefined;
+        // 해석: 요청 형식이 틀리면(invalid_request) 유튜브도 바꾸지 않는다
+        if (built.error === FailCode.INVALID_REQUEST) return { result: 'failed', code: FailCode.INVALID_REQUEST };
+        return youtube.Apply(data.title);
+    }
+
+    // 치지직과 유튜브를 동시에 적용하고 둘 다 끝나면 한 번에 답한다 (명세 03 §5.10)
+    async function Apply(data) {
+        const id = runId;
+        const built = BuildApplyBody(data);
+        const [chzzk, yt] = await Promise.all([ApplyChzzk(built), ApplyYouTube(built, data)]);
+        const result = { requestId: data.requestId, chzzk };
+        if (yt) result.youtube = yt;
+        Reply(MessageType.BROADCAST_APPLY_RESULT, result);
+        // 성공 뒤 다시 읽고 바뀌었으면 broadcast.status를 보낸다 (§5.6.19, 명세 03 §5.4)
+        const refresh = [];
+        if (chzzk.result === 'ok') refresh.push(PollSetting(id));
+        if (yt && yt.result === 'ok') refresh.push(youtube.Poll());
+        if (refresh.length === 0) return;
+        await Promise.all(refresh);
+        if (id === runId && ready) Publish();
     }
 
     // VSHandler가 41의 요청을 검사한 뒤 'broadcastRequest'로 넘긴다

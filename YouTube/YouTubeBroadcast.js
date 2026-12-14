@@ -1,14 +1,18 @@
 const { Log, LogCode } = require('../VishaSynapse/VSLog');
 
-// 유튜브 방송 정보: 상태·시청자 수·제목 조회 (명세 03 §4)
+// 유튜브 방송 정보: 상태·시청자 수·제목 조회와 제목 적용 (명세 03 §4, §5)
 // 41과 주고받는 broadcast.* 메시지는 치지직 결과와 합치는 ChzzkBroadcast가 만든다 (§1.5).
 // 토큰·방송 ID·제목·시청자 수·응답 본문은 로그에 쓰지 않는다. 실패 코드만 쓴다 (§2.6, §6.3).
 const BROADCASTS_PATH = '/youtube/v3/liveBroadcasts';
 const VIDEOS_PATH = '/youtube/v3/videos';
 const POLL_INTERVAL_MS = 30 * 1000;   // §4.3
 
+const TITLE_MAX_LENGTH = 100;         // §5.8
+
 const UNAVAILABLE = 'youtube_unavailable';
 const REQUEST_FAILED = 'request_failed';
+const EMPTY_TITLE = 'empty_title';
+const TITLE_TOO_LONG = 'title_too_long';
 
 function codeError(code) {
     const err = new Error(code);
@@ -58,6 +62,7 @@ function CreateYouTubeBroadcast({ intervalMs = POLL_INTERVAL_MS } = {}) {
     let status = { state: 'unknown' };
     let lastLoggedState = null;
     let failLogged = null;     // 같은 조회 실패가 이어지면 한 번만 (§6.3)
+    let pending = null;        // 방송 전에 받은 제목. 메모리에만 둔다 (§5.5, §5.6)
 
     function SetClient(value) {
         client = value;
@@ -74,8 +79,30 @@ function CreateYouTubeBroadcast({ intervalMs = POLL_INTERVAL_MS } = {}) {
         return ParseActive(await Call('GET', BROADCASTS_PATH, { query }));
     }
 
-    async function FetchStatus() {
-        const active = await FindActive();
+    // 방송 중인 방송의 제목을 바꾼다. 빠진 snippet 필드는 지워지므로 방금 읽은 값을 그대로 보낸다 (§5.4)
+    function PutTitle(active, title) {
+        const snippet = { title };
+        for (const key of ['description', 'scheduledStartTime', 'scheduledEndTime']) {
+            if (active.snippet[key] !== undefined) snippet[key] = active.snippet[key];
+        }
+        return Call('PUT', BROADCASTS_PATH, { query: { part: 'snippet' }, body: { id: active.id, snippet } });
+    }
+
+    async function FetchStatus(id) {
+        let active = await FindActive();
+        // 보관 제목이 있고 방송이 잡히면 적용한다. 실패하면 로그만 남기고 버린다 (§5.5, §5.7)
+        if (active && pending !== null && id === runId) {
+            const title = pending;
+            pending = null;
+            let applied = false;
+            try {
+                await PutTitle(active, title);
+                applied = true;
+            } catch (err) {
+                Log.Warn(LogCode.YOUTUBE_LIVE_REQUEST_FAILED, `유튜브 보관 제목 적용 실패: ${FailureCode(err)}`);
+            }
+            if (applied) active = await FindActive();
+        }
         if (!active) return { state: 'off' };
         const viewers = ParseViewers(await Call('GET', VIDEOS_PATH, { query: { part: 'liveStreamingDetails', id: active.id } }));
         const next = { state: 'live' };
@@ -89,7 +116,7 @@ function CreateYouTubeBroadcast({ intervalMs = POLL_INTERVAL_MS } = {}) {
         const id = runId;
         let next = { state: 'unknown' };
         try {
-            next = await FetchStatus();
+            next = await FetchStatus(id);
             failLogged = null;
         } catch (err) {
             const code = FailureCode(err);
@@ -119,10 +146,39 @@ function CreateYouTubeBroadcast({ intervalMs = POLL_INTERVAL_MS } = {}) {
         return Poll();
     }
 
+    // 41이 끊기면 조회를 멈추고 보관 제목을 버린다 (§1.2, §5.6)
     function Stop() {
         runId += 1;
         clearInterval(timer);
         timer = null;
+        pending = null;
+    }
+
+    // broadcast.apply의 title 적용 → { result, code? } (§5.3∼§5.9). 요청마다 지금 방송을 새로 찾는다
+    async function Apply(title) {
+        const id = runId;
+        // 해석: 새 적용 요청은 결과와 관계없이 이전 보관 제목을 대신한다
+        pending = null;
+        let code;
+        if (title.trim() === '') {
+            code = EMPTY_TITLE;              // 치지직과 같게 공백뿐인 제목도 빈 제목 (§5.9)
+        } else if ([...title].length > TITLE_MAX_LENGTH) {
+            code = TITLE_TOO_LONG;           // 코드 포인트로 센다 (§5.8)
+        } else {
+            try {
+                const active = await FindActive();
+                if (!active) {
+                    if (id === runId) pending = title; // 그사이 41이 끊겼으면 보관하지 않는다
+                    return { result: 'pending' };
+                }
+                await PutTitle(active, title);
+                return { result: 'ok' };
+            } catch (err) {
+                code = FailureCode(err);
+            }
+        }
+        Log.Warn(LogCode.YOUTUBE_LIVE_REQUEST_FAILED, `유튜브 제목 적용 실패: ${code}`);
+        return { result: 'failed', code };
     }
 
     // broadcast.status의 youtube 값 (§4.4)
@@ -130,7 +186,7 @@ function CreateYouTubeBroadcast({ intervalMs = POLL_INTERVAL_MS } = {}) {
         return { ...status };
     }
 
-    return { SetClient, Start, Stop, Poll, GetStatus };
+    return { SetClient, Start, Stop, Poll, GetStatus, Apply };
 }
 
 module.exports = { CreateYouTubeBroadcast, ParseActive, ParseViewers, FailureCode };
