@@ -21,7 +21,11 @@
 | §4 `SocketPort` | `VishaSynapse/VSServer.js`, `VishaCore.js`, `Data.js`(기본값 4000) | 완료 2026-11-17 | C6 |
 | §4, §5.1 | `Data.js` config(나머지 항목), `VishaCore.js` 시작 순서 | 구현 2026-11-25. 실제 `node VishaCore.js` 실행 확인 2026-12-01(VishaSynapse-#18) | Chzzk-3 |
 | §4(RedirectUri 루프백), §5.1(사유 문구), §5.2-4(timingSafeEqual) | `VishaCore.js`, `Chzzk/ChzzkAuth.js` | 구현 2026-11-30 6ceddf2 (`test/` 104건 통과, 새 경로 테스트 없음, `VishaCore.js` 미실행, qa 미실행) | Chzzk-5 |
-| §5.6, §4 `ChannelId` | `Chzzk/ChzzkBroadcast.js`·`ChzzkLiveStatus.js`(새), `ChzzkApi.js`, `VishaSynapse/` VSHandler·VSServer·VSServerCommand·VSServerData·VSLog, `VishaCore.js`, `Data.js` | 구현 741448f (가짜 API로 확인, `test/` 144건 통과, 전용 테스트 없음, security 통과) | Chzzk-8 |
+| §5.6, §4 `ChannelId` | `Chzzk/ChzzkBroadcast.js`·`ChzzkLiveStatus.js`(새), `ChzzkApi.js`, `VishaSynapse/` VSHandler·VSServer·VSServerCommand·VSServerData·VSLog, `VishaCore.js`, `Data.js` | 구현 741448f, 응답 끊김 수정 270cd5a. 명세 기준 테스트 9c64853(qa 통과 2026-12-12) | Chzzk-8 |
+| §5.6.22 | `VishaSynapse/VSHandler.js:259` | 알려진 한계: 다른 클라이언트가 from을 41로 꾸미면 403이 아니라 400(§6.4c from 검사가 먼저) | Chzzk-8 |
+| §5.6.14 | `Chzzk/ChzzkBroadcast.js:157` | 알려진 한계: 치지직이 disabled여도 카테고리 검색이 동작함(명세에 정하지 않음) | Chzzk-8 |
+| §2 `ChzzkApi` | `Chzzk/ChzzkApi.js:9,17`, `Chzzk/ChzzkLiveStatus.js:10,17` | 알려진 한계: codeError·https 요청부가 두 파일에 중복 | Chzzk-8 |
+| §5.6.1 | `Chzzk/ChzzkLiveStatus.js:27` | 알려진 한계: 본문 상한(256KB)을 바이트가 아니라 글자 수로 셈 | Chzzk-8 |
 | §10 | CLAUDE.md·ARCHITECTURE.md 갱신 | 완료 2026-11-22 (`.env.example`은 만들지 않음, 사용자 결정) | Doc-1 |
 
 ## 1. 결정 사항 (2026-11-16)

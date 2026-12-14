@@ -5,7 +5,7 @@
 - 범위: 컨트롤러(41)에 유튜브 방송의 상태·시청자 수·제목을 보여 주고, 제목을 바꾼다. 인증(구글 OAuth)과 토큰 보관을 포함한다.
 - 다루지 않음: 유튜브 채팅(§7 보류), 카테고리(유튜브에는 적용하지 않음, VishaSynapse-#26), 예약 방송 만들기
 - 근거: VishaSynapse-#26(컨트롤러 제안, 1단계는 명세 01 §5.6), VishasController-#22(실측: 송출 중 `liveBroadcasts.list` 조회됨, 송출 전 upcoming 조회 안 됨, `concurrentViewers`는 문자열이고 0명이면 키 없음)
-- 참조 규약: Vishamos/VishasController:docs/tech_spec/14_broadcast_info.md
+- 참조 규약: Vishamos/VishasController:docs/tech_spec/14_broadcast_info.md @51892a3
 - 근거 문서: YouTube Data API v3(`liveBroadcasts`, `videos`), Google OAuth 2.0 for Desktop Apps(루프백 리디렉션, PKCE)
 
 ## 구현 현황
