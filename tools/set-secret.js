@@ -3,7 +3,7 @@
 // 값은 명령줄 인자로 받지 않는다 (셸 기록에 남지 않게). 입력 중 화면에 표시하지 않는다.
 const { loadEnv } = require('../Env');
 
-const ALLOWED_NAMES = new Set(['chzzk_client_secret']);
+const ALLOWED_NAMES = new Set(['chzzk_client_secret', 'youtube_client_secret']);
 
 function codeError(code) {
     const err = new Error(code);
