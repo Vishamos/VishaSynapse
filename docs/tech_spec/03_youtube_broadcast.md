@@ -11,7 +11,10 @@
 ## 구현 현황
 | 항목 | 상태 | 커밋 |
 |---|---|---|
-| (없음) | | |
+| §2·§3 설정·비밀 값·OAuth PKCE 인증·토큰 갱신(YouTube-1). `tools/set-secret.js`의 `youtube_client_secret` 허용은 권한 규칙으로 developer가 커밋하지 못해 사용자 커밋 대기 | 구현 | 3555e9f |
+| §4 상태 조회와 `broadcast.status` 통합(YouTube-2). 합치는 곳은 `Chzzk/ChzzkBroadcast.js`(`youtube` 인자) | 구현 | 1a96de6 |
+| §5 제목 적용과 pending 보관(YouTube-3) | 구현 | 83f97b9 |
+| 명세에 없던 결정: `youtube` 키는 `ClientId`만 보고 넣음(Secret 없음·DB 실패면 `unknown`, 적용은 `youtube_unavailable`). videos 조회 실패면 전체 `unknown`. `invalid_request`면 유튜브도 `failed invalid_request`. 새 적용 요청은 결과와 관계없이 이전 보관 제목을 지움. 공백뿐인 제목은 `empty_title`. 갱신 재연동은 `invalid_grant`만(그 밖 갱신 실패는 1분마다 재시도). 인증 URL은 콘솔에만(41로 `authUrl` 안 보냄) | 구현 | 83f97b9 |
 
 ## 1. 공통 원칙
 | 항목 | 내용 | 구분 | 근거 |
@@ -64,7 +67,7 @@
 | 5.7 늦은 적용 실패 | 5.5에서 나중에 적용하다 실패하면 로그 한 줄만 남기고 보관을 지운다. 컨트롤러는 `broadcast.status`의 제목이 그대로인 것으로 안다 | 확정(승인) | 답할 요청이 이미 끝났으므로 |
 | 5.8 제목 길이 | 유튜브 제목은 100자까지다. 넘으면 유튜브만 `{"result":"failed","code":"title_too_long"}`이고 치지직은 그대로 적용한다. 글자 수는 유니코드 코드 포인트로 센다 | 확정(대화) | 2026-12-14 |
 | 5.9 빈 제목 | 명세 01 §5.6.18과 같다(`title`이 빈 문자열이면 아무것도 바꾸지 않고 `empty_title`) | 확정(승인) | 1단계 규칙 유지 |
-| 5.10 답 | 치지직과 유튜브 요청을 동시에 보내고, 둘 다 끝나면 `broadcast.apply.result` 한 번으로 답한다. 각 요청 제한 시간은 5초다 | 확정(승인) | 컨트롤러는 10초 뒤 "응답 없음"(VishaSynapse-#26) |
+| 5.10 답 | 치지직과 유튜브 요청을 동시에 보내고, 둘 다 끝나면 `broadcast.apply.result` 한 번으로 답한다. 각 요청 제한 시간은 5초다. 유튜브는 찾기(§5.3)와 PUT(§5.4)을 합쳐 전체 8초를 넘기지 않는다. 남은 시간이 PUT 제한보다 짧으면 남은 시간만 쓰고, 넘으면 유튜브만 `timeout`이다 | 확정(대화) | 컨트롤러는 10초 뒤 "응답 없음"(VishaSynapse-#26). 전체 8초는 2026-12-14 |
 
 ## 6. 공통
 | 항목 | 내용 | 구분 | 근거 |

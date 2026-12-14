@@ -246,6 +246,19 @@
 | `CHZZK_LIVE_STATUS` | info | 방송 상태(`live`·`off`·`unknown`) 변경(명세 01 §5.6.25) |
 | `CHZZK_LIVE_FAILED` | warn | 시청자 수·방송 설정 조회 실패(같은 실패가 이어지면 한 번만) |
 | `CHZZK_LIVE_REQUEST_FAILED` | warn | 카테고리 검색·방송 설정 적용 실패(실패 코드를 `message`에) |
+| `YOUTUBE_STATUS` | info | 유튜브 연동 상태(`disabled`·`auth_required`·`connected`) 변경, `disabled` 사유 포함(명세 03 §6.3) |
+| `YOUTUBE_AUTH_REQUIRED` | warn | 유튜브 연동 필요. 인증 URL은 넣지 않는다(§6.13.4와 같음) |
+| `YOUTUBE_AUTH_FAILED` | error | 유튜브 연동(code → 토큰) 실패 |
+| `YOUTUBE_CALLBACK_READY` | info | 유튜브 콜백 서버 대기 |
+| `YOUTUBE_CALLBACK_FAILED` | error | 유튜브 콜백 서버 시작 실패·오류, 콜백 처리 오류 |
+| `YOUTUBE_CALLBACK_REJECTED` | warn | 유튜브 콜백 거부(`state` 불일치·만료) |
+| `YOUTUBE_TOKEN_REFRESH_FAILED` | error | 유튜브 토큰 갱신 실패 |
+| `YOUTUBE_TOKEN_SAVE_FAILED` | error | 유튜브 토큰 저장 실패 |
+| `YOUTUBE_TOKEN_DELETE_FAILED` | error | 유튜브 토큰 삭제 실패 |
+| `YOUTUBE_TOKEN_INVALID` | error | 저장된 유튜브 토큰 형식 오류 |
+| `YOUTUBE_LIVE_STATUS` | info | 유튜브 방송 상태 변경(숫자 없음, 명세 03 §6.3) |
+| `YOUTUBE_LIVE_FAILED` | warn | 유튜브 방송·시청자 수 조회 실패(같은 실패가 이어지면 한 번만) |
+| `YOUTUBE_LIVE_REQUEST_FAILED` | warn | 유튜브 제목 적용·보관 제목 늦은 적용 실패(실패 코드를 `message`에) |
 | `OBS_INPUT_STATUS` | info | OBS 입력 연결 상태 변경(§7.4.15) |
 | `OBS_INPUT_COUNT` | info | 1분 OBS 입력 송신·버린 건수(§7.4.15) |
 
