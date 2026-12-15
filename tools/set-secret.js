@@ -4,6 +4,14 @@
 const { loadEnv } = require('../Env');
 
 const ALLOWED_NAMES = new Set(['chzzk_client_secret', 'youtube_client_secret']);
+// 터미널에 따라 Ctrl+V가 붙여넣기 대신 제어 문자(\x16)로 들어온다
+const CONTROL_CHARS = /[\x00-\x1f\x7f]/;
+const GOOGLE_CLIENT_ID_SUFFIX = '.apps.googleusercontent.com';
+const INPUT_ERRORS = {
+    EMPTY_VALUE: '값이 비어 있습니다',
+    CLIENT_ID_GIVEN: 'Client Secret이 아니라 Client ID입니다. Client ID는 config.json의 YouTube.ClientId에 넣으세요',
+    CONTROL_CHAR: '붙여넣기가 제대로 되지 않았습니다. 마우스 오른쪽 클릭으로 붙여 넣으세요',
+};
 
 function codeError(code) {
     const err = new Error(code);
@@ -59,10 +67,12 @@ async function main() {
     try {
         const value = await readHidden(`${name} 값을 붙여 넣고 Enter (화면에 표시되지 않음): `);
         if (!value) throw codeError('EMPTY_VALUE');
+        if (CONTROL_CHARS.test(value)) throw codeError('CONTROL_CHAR');
+        if (value.endsWith(GOOGLE_CLIENT_ID_SUFFIX)) throw codeError('CLIENT_ID_GIVEN');
         await SecretStore.set(name, value);
-        console.log(`저장 완료: ${name}`);
+        console.log(`저장 완료: ${name} (${value.length}자)`);
     } catch (err) {
-        console.error(`저장 실패: ${err.code || 'UNKNOWN'}`);
+        console.error(`저장 실패: ${INPUT_ERRORS[err.code] || err.code || 'UNKNOWN'}`);
         process.exitCode = 1;
     } finally {
         await closePool();
